@@ -1,0 +1,169 @@
+// Tudo o que se balanceia no jogo. Textos sempre em [português, inglês, espanhol].
+// O mundo tem 1280 x 720. O tampo do balcão começa em y = 345, e dali para baixo é a sua bancada.
+globalThis.LARGURA = 1280; globalThis.ALTURA = 720;
+
+// onde fica o que existe em todos os lugares: [x, y, raio do toque]. Cada lugar completa com os ingredientes dele.
+globalThis.LUGAR = { tabua: [432, 596, 88], prato: [655, 570, 100], copo: [556, 462, 46], cafe: [1190, 425, 72], lixo: [1232, 632, 58], sino: [752, 366, 40], cliente: [630, 215, 135] };
+globalThis.BOCAS = [[890, 565, 78], [1062, 565, 78]];
+
+// Lugares, comprados com moedas. monta: como o prato é montado (sanduiche: pão embaixo e em cima; prato: cada coisa num canto; massa: a massa vem primeiro).
+// nivel: quanto o lugar é mais difícil (mais clientes, pedidos exigentes mais cedo, fogo mais forte). escala: tamanho dos potes.
+const F1 = 434, F2 = 590;
+globalThis.CASAS = {
+  praca: { custo: 0, nivel: 0, monta: 'sanduiche', bebida: 'cafe', escala: 1, nome: ['Lanchonete da Praça', 'Corner Diner', 'Lonchería de la Plaza'], desc: ['Sanduíches quentinhos para quem passa pela praça', 'Warm sandwiches for everyone passing by', 'Sándwiches calentitos para quien pasa por la plaza'],
+    lugar: { pao: [120, 442, 72], queijo: [262, 432, 62], alface: [398, 432, 62], tomate: [108, 588, 70], cebola: [250, 592, 66], carne: [822, 424, 58], ovo: [946, 420, 58], frango: [1066, 422, 56] } },
+  grelha: { custo: 500, nivel: 1, monta: 'prato', bebida: 'suco', escala: .84, nome: ['Grelha da Serra', 'Hillside Grill', 'Parrilla de la Sierra'], desc: ['Frango, bife e linguiça na chapa, com arroz, feijão e batata frita', 'Grilled chicken, steak and sausage with rice, beans and fries', 'Pollo, bistec y salchicha a la plancha, con arroz, frijoles y papas fritas'],
+    lugar: { arroz: [92, F1, 56], feijao: [208, F1, 56], farofa: [324, F1, 56], alface: [440, F1, 56], tomate: [104, F2, 64], batata: [242, F2, 64], frango: [800, 422, 49], bife: [898, 422, 49], linguica: [996, 422, 49], ovo: [1090, 420, 47] } },
+  cantina: { custo: 1500, nivel: 2, monta: 'massa', bebida: 'limonada', escala: .84, nome: ['Cantina do Porto', 'Harbor Trattoria', 'Trattoria del Puerto'], desc: ['Massas fresquinhas, molhos, almôndegas e camarão perto do mar', 'Fresh pasta, sauces, meatballs and shrimp by the sea', 'Pastas frescas, salsas, albóndigas y camarones junto al mar'],
+    lugar: { espaguete: [92, F1, 56], penne: [208, F1, 56], parmesao: [324, F1, 56], manjericao: [440, F1, 56], cogumelo: [104, F2, 64], tiras: [242, F2, 64], molho: [800, 422, 49], branco: [898, 422, 49], almondega: [996, 422, 49], camarao: [1090, 422, 47] } },
+  oriental: { custo: 3000, nivel: 3, monta: 'tigela', bebida: 'cha', escala: .7, nome: ['Casa do Bambu', 'Bamboo House', 'Casa del Bambú'], desc: ['Sushi enrolado na hora, lámen, yakisoba e guioza', 'Hand-rolled sushi, ramen, yakisoba and gyoza', 'Sushi enrollado al momento, ramen, yakisoba y gyozas'],
+    lugar: { alga: [78, F1, 48], gohan: [174, F1, 48], cebolinha: [270, F1, 48], gergelim: [366, F1, 48], teriyaki: [462, F1, 46], pepino: [104, F2, 64], salmao: [242, F2, 64], caldo: [792, 424, 40], soba: [872, 424, 40], frango: [952, 424, 40], camarao: [1032, 424, 40], gyoza: [1112, 424, 40] } },
+  pizzaria: { custo: 5000, nivel: 4, monta: 'forno', bebida: 'soda', escala: .7, nome: ['Forno da Nonna', 'Nonna’s Oven', 'Horno de la Nonna'], desc: ['Pizzas e lasanha assadas no forno, e nhoque fresquinho', 'Oven-baked pizzas and lasagna, plus fresh gnocchi', 'Pizzas y lasaña al horno, y ñoquis frescos'],
+    lugar: { disco: [78, F1, 48], folhas: [174, F1, 48], mussarela: [270, F1, 48], parmesao: [366, F1, 48], manjericao: [462, F1, 46], tomate: [72, F2, 48], calabresa: [170, F2, 48], cogumelo: [268, F2, 48], molho: [792, 424, 40], branco: [872, 424, 40], nhoque: [952, 424, 40], moida: [1032, 424, 40], camarao: [1112, 424, 40], forno: [985, 694, 62] } },
+  // mistura: usa as receitas que a pessoa já aprendeu em todos os outros lugares, trocando de bancada
+  mundo: { custo: 8000, nivel: 5, mistura: true, monta: 'sanduiche', bebida: 'cafe', escala: 1, lugar: {}, nome: ['Cozinha do Mundo', 'World Kitchen', 'Cocina del Mundo'], desc: ['Os clientes pedem qualquer receita que você já aprendeu, e você troca de bancada', 'Customers order any recipe you’ve learned, and you switch counters', 'Los clientes piden cualquier receta que ya aprendiste, y tú cambias de barra'] },
+};
+
+// corta: passa pela tábua. frita: vai ao fogo, e com os dois juntos corta primeiro e frita depois. lados: quantas vezes frita antes de tirar.
+// pontos: o cliente pode escolher o ponto [menos, mais]. massa: cozinha na água e é a base do prato. concha: servido com concha. fixo: ninguém pede sem.
+const PASSADO = [['ao ponto', 'medium', 'al punto'], ['bem passado', 'well done', 'bien hecho']], COZIDA = [['al dente', 'al dente', 'al dente'], ['bem macio', 'extra soft', 'bien blando']];
+// base: por onde o prato começa. so: só pode ser a base. assa: vai ao forno. unico: ninguém pede em dobro.
+globalThis.INGREDIENTES = {
+  pao: { nome: ['Pão', 'Bun', 'Pan'] },
+  queijo: { nome: ['Queijo', 'Cheese', 'Queso'] },
+  alface: { nome: ['Alface', 'Lettuce', 'Lechuga'] },
+  tomate: { corta: true, nome: ['Tomate', 'Tomato', 'Tomate'] },
+  cebola: { corta: true, nome: ['Cebola', 'Onion', 'Cebolla'] },
+  carne: { frita: true, lados: 2, pontos: [['ao ponto', 'medium', 'al punto'], ['bem passada', 'well done', 'bien hecha']], nome: ['Carne', 'Patty', 'Carne'] },
+  ovo: { frita: true, lados: 1, nome: ['Ovo', 'Egg', 'Huevo'] },
+  frango: { frita: true, lados: 2, nome: ['Frango', 'Chicken', 'Pollo'] },
+  arroz: { nome: ['Arroz', 'Rice', 'Arroz'] },
+  feijao: { concha: true, nome: ['Feijão', 'Beans', 'Frijoles'] },
+  farofa: { nome: ['Farofa', 'Farofa', 'Farofa'] },
+  batata: { corta: true, frita: true, lados: 1, nome: ['Batata frita', 'Fries', 'Papas fritas'] },
+  bife: { frita: true, lados: 2, pontos: PASSADO, nome: ['Bife', 'Steak', 'Bistec'] },
+  linguica: { frita: true, lados: 2, nome: ['Linguiça', 'Sausage', 'Salchicha'] },
+  espaguete: { frita: true, massa: true, lados: 1, pontos: COZIDA, nome: ['Espaguete', 'Spaghetti', 'Espagueti'] },
+  penne: { frita: true, massa: true, lados: 1, pontos: COZIDA, nome: ['Penne', 'Penne', 'Penne'] },
+  molho: { concha: true, fixo: true, nome: ['Molho sugo', 'Red sauce', 'Salsa roja'] },
+  branco: { concha: true, fixo: true, nome: ['Molho branco', 'White sauce', 'Salsa blanca'] },
+  parmesao: { nome: ['Parmesão', 'Parmesan', 'Parmesano'] },
+  manjericao: { nome: ['Manjericão', 'Basil', 'Albahaca'] },
+  cogumelo: { corta: true, nome: ['Cogumelo', 'Mushrooms', 'Champiñones'] },
+  tiras: { corta: true, frita: true, lados: 1, nome: ['Frango em tiras', 'Chicken strips', 'Tiras de pollo'] },
+  almondega: { frita: true, lados: 2, nome: ['Almôndegas', 'Meatballs', 'Albóndigas'] },
+  camarao: { frita: true, lados: 1, nome: ['Camarão', 'Shrimp', 'Camarones'] },
+  alga: { base: true, nome: ['Alga', 'Seaweed', 'Alga'] },
+  gohan: { base: true, nome: ['Arroz japonês', 'Sushi rice', 'Arroz japonés'] },
+  cebolinha: { nome: ['Cebolinha', 'Scallions', 'Cebollín'] },
+  gergelim: { nome: ['Gergelim', 'Sesame', 'Sésamo'] },
+  teriyaki: { concha: true, fixo: true, nome: ['Molho teriyaki', 'Teriyaki sauce', 'Salsa teriyaki'] },
+  pepino: { corta: true, nome: ['Pepino', 'Cucumber', 'Pepino'] },
+  salmao: { corta: true, nome: ['Salmão', 'Salmon', 'Salmón'] },
+  caldo: { concha: true, fixo: true, unico: true, nome: ['Caldo', 'Broth', 'Caldo'] },
+  soba: { base: true, so: true, frita: true, massa: true, lados: 1, nome: ['Macarrão', 'Noodles', 'Fideos'] },
+  gyoza: { base: true, so: true, frita: true, lados: 2, nome: ['Guioza', 'Gyoza', 'Gyoza'] },
+  disco: { base: true, so: true, assa: true, nome: ['Massa de pizza', 'Pizza dough', 'Masa de pizza'] },
+  folhas: { base: true, assa: true, nome: ['Massa de lasanha', 'Lasagna sheets', 'Láminas de lasaña'] },
+  nhoque: { base: true, so: true, frita: true, massa: true, lados: 1, nome: ['Nhoque', 'Gnocchi', 'Ñoquis'] },
+  mussarela: { fixo: true, nome: ['Mussarela', 'Mozzarella', 'Mozzarella'] },
+  calabresa: { corta: true, nome: ['Calabresa', 'Pepperoni', 'Pepperoni'] },
+  moida: { frita: true, lados: 1, nome: ['Carne moída', 'Ground beef', 'Carne molida'] },
+  cha: { bebida: true, pede: ['E um chá verde', 'And a green tea', 'Y un té verde'], nome: ['Chá', 'Tea', 'Té'] },
+  soda: { bebida: true, pede: ['E uma soda italiana', 'And an Italian soda', 'Y una soda italiana'], nome: ['Soda', 'Soda', 'Soda'] },
+  cafe: { bebida: true, pede: ['E um café', 'And a coffee', 'Y un café'], nome: ['Café', 'Coffee', 'Café'] },
+  suco: { bebida: true, pede: ['E um suco de laranja', 'And an orange juice', 'Y un jugo de naranja'], nome: ['Suco', 'Juice', 'Jugo'] },
+  limonada: { bebida: true, pede: ['E uma limonada', 'And a lemonade', 'Y una limonada'], nome: ['Limonada', 'Lemonade', 'Limonada'] },
+};
+// segundos de cada lado no fogo: antes de "ponto" está crua, e depois de "queima" passou da hora
+globalThis.PONTO = {
+  carne: { ponto: 5, passada: 10.5, queima: 17 }, ovo: { ponto: 5, passada: 13, queima: 19 }, frango: { ponto: 6.5, passada: 13, queima: 18 },
+  bife: { ponto: 4.5, passada: 10, queima: 16 }, linguica: { ponto: 5.5, passada: 12, queima: 17 }, batata: { ponto: 7, passada: 13, queima: 18 },
+  espaguete: { ponto: 7, passada: 12.5, queima: 19 }, penne: { ponto: 8, passada: 13.5, queima: 20 }, almondega: { ponto: 5, passada: 11, queima: 16 }, tiras: { ponto: 6, passada: 12, queima: 17 }, camarao: { ponto: 4, passada: 8, queima: 12 },
+  soba: { ponto: 6, passada: 12, queima: 18 }, gyoza: { ponto: 5, passada: 11, queima: 16 }, nhoque: { ponto: 5, passada: 11, queima: 17 }, moida: { ponto: 6, passada: 12, queima: 18 }, forno: { ponto: 9, passada: 15, queima: 21 },
+};
+
+// fim: o último passo, 'rolo' (enrolar na esteira) ou 'assado' (levar ao forno). itens: de baixo para cima. dia: em que dia do lugar ela aparece para comprar.
+globalThis.RECEITAS = {
+  paoovo: { casa: 'praca', preco: 9, dia: 1, custo: 0, itens: ['pao', 'ovo', 'pao'], nome: ['Pão com ovo', 'Egg sandwich', 'Pan con huevo'] },
+  burger: { casa: 'praca', preco: 13, dia: 1, custo: 0, itens: ['pao', 'carne', 'queijo', 'pao'], nome: ['Hambúrguer', 'Cheeseburger', 'Hamburguesa'] },
+  natural: { casa: 'praca', preco: 14, dia: 2, custo: 45, itens: ['pao', 'queijo', 'alface', 'tomate', 'pao'], nome: ['Sanduíche natural', 'Garden sandwich', 'Sándwich natural'] },
+  xsalada: { casa: 'praca', preco: 19, dia: 3, custo: 90, itens: ['pao', 'carne', 'queijo', 'alface', 'tomate', 'pao'], nome: ['X-salada', 'Salad burger', 'Hamburguesa con ensalada'] },
+  cafe: { casa: 'praca', preco: 6, dia: 4, custo: 110, itens: [], bebida: 'cafe', nome: ['Café passado', 'Fresh coffee', 'Café recién hecho'] },
+  xfrango: { casa: 'praca', preco: 21, dia: 5, custo: 150, itens: ['pao', 'frango', 'queijo', 'alface', 'pao'], nome: ['X-frango', 'Chicken burger', 'Hamburguesa de pollo'] },
+  xegg: { casa: 'praca', preco: 22, dia: 4, custo: 120, itens: ['pao', 'carne', 'queijo', 'ovo', 'pao'], nome: ['X-egg', 'Egg burger', 'Hamburguesa con huevo'] },
+  xtudo: { casa: 'praca', preco: 29, dia: 6, custo: 220, itens: ['pao', 'carne', 'queijo', 'ovo', 'alface', 'tomate', 'cebola', 'pao'], nome: ['X-tudo', 'The Works', 'Hamburguesa completa'] },
+  duplo: { casa: 'praca', preco: 33, dia: 8, custo: 260, itens: ['pao', 'carne', 'queijo', 'carne', 'queijo', 'pao'], nome: ['Duplo burger', 'Double burger', 'Doble hamburguesa'] },
+
+  frangoarroz: { casa: 'grelha', preco: 23, dia: 1, custo: 0, itens: ['arroz', 'frango', 'alface'], nome: ['Frango grelhado', 'Grilled chicken', 'Pollo a la plancha'] },
+  pf: { casa: 'grelha', preco: 26, dia: 1, custo: 0, itens: ['arroz', 'feijao', 'bife', 'alface'], nome: ['Prato feito', 'House plate', 'Plato del día'] },
+  linguicachapa: { casa: 'grelha', preco: 29, dia: 2, custo: 140, itens: ['arroz', 'farofa', 'linguica', 'tomate'], nome: ['Linguiça na chapa', 'Sausage plate', 'Salchicha a la plancha'] },
+  frangofritas: { casa: 'grelha', preco: 33, dia: 3, custo: 200, itens: ['frango', 'batata', 'alface', 'tomate'], nome: ['Frango com fritas', 'Chicken and fries', 'Pollo con papas'] },
+  suco: { casa: 'grelha', preco: 8, dia: 4, custo: 160, itens: [], bebida: 'suco', nome: ['Suco de laranja', 'Orange juice', 'Jugo de naranja'] },
+  linguicafritas: { casa: 'grelha', preco: 38, dia: 4, custo: 240, itens: ['linguica', 'batata', 'ovo', 'tomate'], nome: ['Linguiça com fritas', 'Sausage and fries', 'Salchicha con papas'] },
+  cavalo: { casa: 'grelha', preco: 40, dia: 5, custo: 300, itens: ['arroz', 'feijao', 'bife', 'ovo', 'batata'], nome: ['Bife a cavalo', 'Steak and egg', 'Bistec a caballo'] },
+  misto: { casa: 'grelha', preco: 52, dia: 7, custo: 420, itens: ['arroz', 'farofa', 'bife', 'frango', 'linguica', 'tomate'], nome: ['Churrasco misto', 'Mixed grill', 'Parrillada mixta'] },
+  executivo: { casa: 'grelha', preco: 57, dia: 8, custo: 480, itens: ['arroz', 'feijao', 'frango', 'ovo', 'batata', 'alface'], nome: ['Prato executivo', 'Deluxe plate', 'Plato ejecutivo'] },
+
+  sugo: { casa: 'cantina', preco: 31, dia: 1, custo: 0, itens: ['espaguete', 'molho', 'manjericao'], nome: ['Espaguete ao sugo', 'Spaghetti al sugo', 'Espagueti al sugo'] },
+  pennebranco: { casa: 'cantina', preco: 33, dia: 1, custo: 0, itens: ['penne', 'branco', 'parmesao'], nome: ['Penne ao molho branco', 'Creamy penne', 'Penne en salsa blanca'] },
+  almondegas: { casa: 'cantina', preco: 43, dia: 2, custo: 260, itens: ['espaguete', 'molho', 'almondega', 'parmesao'], nome: ['Espaguete com almôndegas', 'Spaghetti and meatballs', 'Espagueti con albóndigas'] },
+  pennefrango: { casa: 'cantina', preco: 47, dia: 3, custo: 340, itens: ['penne', 'branco', 'tiras', 'manjericao'], nome: ['Penne com frango', 'Chicken penne', 'Penne con pollo'] },
+  limonada: { casa: 'cantina', preco: 10, dia: 4, custo: 260, itens: [], bebida: 'limonada', nome: ['Limonada', 'Lemonade', 'Limonada'] },
+  funghi: { casa: 'cantina', preco: 45, dia: 4, custo: 320, itens: ['penne', 'branco', 'cogumelo', 'parmesao'], nome: ['Penne ao funghi', 'Mushroom penne', 'Penne ai funghi'] },
+  camaroes: { casa: 'cantina', preco: 57, dia: 5, custo: 480, itens: ['espaguete', 'branco', 'camarao', 'manjericao'], nome: ['Espaguete com camarão', 'Shrimp spaghetti', 'Espagueti con camarones'] },
+  pennechef: { casa: 'cantina', preco: 62, dia: 6, custo: 500, itens: ['penne', 'molho', 'almondega', 'cogumelo', 'parmesao'], nome: ['Penne do chef', 'Chef’s penne', 'Penne del chef'] },
+  dacasa: { casa: 'cantina', preco: 74, dia: 7, custo: 650, itens: ['espaguete', 'molho', 'almondega', 'tiras', 'cogumelo', 'parmesao', 'manjericao'], nome: ['Massa da casa', 'House pasta', 'Pasta de la casa'] },
+  portomar: { casa: 'cantina', preco: 80, dia: 8, custo: 720, itens: ['espaguete', 'branco', 'camarao', 'cogumelo', 'tiras', 'parmesao'], nome: ['Espaguete do porto', 'Harbor spaghetti', 'Espagueti del puerto'] },
+
+  guioza: { casa: 'oriental', preco: 46, dia: 1, custo: 0, itens: ['gyoza', 'teriyaki', 'cebolinha'], nome: ['Guioza', 'Gyoza', 'Gyozas'] },
+  rolopepino: { casa: 'oriental', preco: 44, dia: 1, custo: 0, itens: ['alga', 'gohan', 'pepino'], fim: 'rolo', nome: ['Sushi de pepino', 'Cucumber roll', 'Sushi de pepino'] },
+  rolosalmao: { casa: 'oriental', preco: 54, dia: 2, custo: 420, itens: ['alga', 'gohan', 'salmao', 'gergelim'], fim: 'rolo', nome: ['Sushi de salmão', 'Salmon roll', 'Sushi de salmón'] },
+  teriyakibowl: { casa: 'oriental', preco: 60, dia: 3, custo: 520, itens: ['gohan', 'frango', 'teriyaki', 'gergelim'], nome: ['Frango teriyaki', 'Teriyaki chicken', 'Pollo teriyaki'] },
+  cha: { casa: 'oriental', preco: 13, dia: 4, custo: 400, itens: [], bebida: 'cha', nome: ['Chá verde', 'Green tea', 'Té verde'] },
+  lamen: { casa: 'oriental', preco: 68, dia: 4, custo: 620, itens: ['soba', 'caldo', 'frango', 'alga', 'cebolinha'], nome: ['Lámen de frango', 'Chicken ramen', 'Ramen de pollo'] },
+  yakisoba: { casa: 'oriental', preco: 72, dia: 5, custo: 720, itens: ['soba', 'frango', 'camarao', 'teriyaki', 'cebolinha'], nome: ['Yakisoba', 'Yakisoba', 'Yakisoba'] },
+  poke: { casa: 'oriental', preco: 74, dia: 6, custo: 800, itens: ['gohan', 'salmao', 'pepino', 'camarao', 'teriyaki', 'gergelim'], nome: ['Tigela de salmão', 'Salmon bowl', 'Tazón de salmón'] },
+  roloespecial: { casa: 'oriental', preco: 86, dia: 7, custo: 950, itens: ['alga', 'gohan', 'salmao', 'pepino', 'camarao', 'gergelim'], fim: 'rolo', nome: ['Sushi especial', 'Special roll', 'Sushi especial'] },
+
+  marguerita: { casa: 'pizzaria', preco: 62, dia: 1, custo: 0, itens: ['disco', 'molho', 'mussarela', 'tomate', 'manjericao'], fim: 'assado', nome: ['Pizza marguerita', 'Margherita pizza', 'Pizza margarita'] },
+  nhoquesugo: { casa: 'pizzaria', preco: 50, dia: 1, custo: 0, itens: ['nhoque', 'molho', 'parmesao'], nome: ['Nhoque ao sugo', 'Gnocchi al sugo', 'Ñoquis al sugo'] },
+  pizzacalabresa: { casa: 'pizzaria', preco: 68, dia: 2, custo: 620, itens: ['disco', 'molho', 'mussarela', 'calabresa'], fim: 'assado', nome: ['Pizza de calabresa', 'Pepperoni pizza', 'Pizza de pepperoni'] },
+  pizzafunghi: { casa: 'pizzaria', preco: 74, dia: 3, custo: 740, itens: ['disco', 'branco', 'mussarela', 'cogumelo', 'parmesao'], fim: 'assado', nome: ['Pizza de cogumelos', 'Mushroom pizza', 'Pizza de champiñones'] },
+  soda: { casa: 'pizzaria', preco: 15, dia: 4, custo: 550, itens: [], bebida: 'soda', nome: ['Soda italiana', 'Italian soda', 'Soda italiana'] },
+  lasanha: { casa: 'pizzaria', preco: 88, dia: 4, custo: 900, itens: ['folhas', 'molho', 'moida', 'folhas', 'branco', 'mussarela'], fim: 'assado', nome: ['Lasanha', 'Lasagna', 'Lasaña'] },
+  nhoquebolonhesa: { casa: 'pizzaria', preco: 78, dia: 5, custo: 820, itens: ['nhoque', 'molho', 'moida', 'parmesao', 'manjericao'], nome: ['Nhoque à bolonhesa', 'Gnocchi bolognese', 'Ñoquis a la boloñesa'] },
+  pizzamar: { casa: 'pizzaria', preco: 94, dia: 6, custo: 1000, itens: ['disco', 'branco', 'mussarela', 'camarao', 'tomate', 'manjericao'], fim: 'assado', nome: ['Pizza de camarão', 'Shrimp pizza', 'Pizza de camarones'] },
+  pizzanonna: { casa: 'pizzaria', preco: 104, dia: 7, custo: 1200, itens: ['disco', 'molho', 'mussarela', 'calabresa', 'cogumelo', 'manjericao'], fim: 'assado', nome: ['Pizza da nonna', 'Nonna’s pizza', 'Pizza de la nonna'] },
+};
+
+// custo: um valor por grau. Tudo ajuda um pouco, mas quem cozinha continua sendo a pessoa.
+// Equipamentos e ajudantes acompanham a pessoa em todos os lugares. dia: conta os dias somados de todos eles.
+globalThis.MELHORIAS = {
+  boca: { grupo: 'equipamento', dia: 2, custo: [70], nome: ['Segunda boca do fogão', 'Second burner', 'Segundo fuego'], desc: ['Dá para cozinhar duas coisas ao mesmo tempo', 'You can cook two things at once', 'Puedes cocinar dos cosas a la vez'] },
+  faca: { grupo: 'equipamento', dia: 3, custo: [60, 140], nome: ['Faca afiada', 'Sharp knife', 'Cuchillo afilado'], desc: ['Cada grau tira um corte na hora de fatiar', 'Each grade takes one cut off your slicing', 'Cada grado quita un corte al rebanar'] },
+  potes: { grupo: 'equipamento', dia: 4, custo: [80, 160], nome: ['Potes maiores', 'Bigger tubs', 'Botes más grandes'], desc: ['Tudo o que você fatia rende mais 1 porção', 'Everything you slice gives 1 more portion', 'Todo lo que rebanas rinde 1 porción más'] },
+  ferro: { grupo: 'equipamento', dia: 5, custo: [130], nome: ['Frigideira de ferro', 'Cast-iron pan', 'Sartén de hierro'], desc: ['A comida demora mais para queimar depois de pronta', 'Food takes longer to burn once it is ready', 'La comida tarda más en quemarse cuando ya está lista'] },
+  nina: { grupo: 'ajudante', dia: 5, custo: [180], nome: ['Nina', 'Nina', 'Nina'], desc: ['Vai fatiando os ingredientes aos poucos, enquanto você cuida do resto', 'Slowly slices ingredients while you handle the rest', 'Va rebanando los ingredientes poco a poco, mientras te ocupas del resto'] },
+  tonico: { grupo: 'ajudante', dia: 7, custo: [240], nome: ['Tonico', 'Tonico', 'Tonico'], desc: ['Conversa com a fila, então ninguém se importa de esperar', 'Chats with the line, so nobody minds the wait', 'Charla con la fila, así que a nadie le importa esperar'] },
+};
+
+// jeito de cada freguês. cor: cabelo (ou lenço), cab: penteado, ro: roupa, ex: acessório
+globalThis.FREGUESES = [
+  { nome: 'Cida', pele: '#8d5a3c', cor: '#d9d0ca', cab: 'coque', ro: '#d9764a', ex: 'oculos' },
+  { nome: 'Jorge', pele: '#c98d63', cor: '#7b7470', cab: 'curto', ro: '#4f7f8f', ex: 'bigode' },
+  { nome: 'Bia', pele: '#f0c19c', cor: '#a4502d', cab: 'longo', ro: '#e3b23c', ex: 'sardas' },
+  { nome: 'Davi', pele: '#6b4029', cor: '#241a1c', cab: 'black', ro: '#5d9a72' },
+  { nome: 'Yumi', pele: '#f3cfa9', cor: '#2b2430', cab: 'chanel', ro: '#c65b6c' },
+  { nome: 'Raul', pele: '#e2ab80', cor: '#4a2f22', cab: 'bone', ro: '#7a6aa8', ex: 'barba' },
+  { nome: 'Lara', pele: '#a86d47', cor: '#33201b', cab: 'cachos', ro: '#efe0c6', ex: 'brinco' },
+  { nome: 'Otto', pele: '#f5d0b5', cor: '#d9a441', cab: 'curto', ro: '#b4483c', ex: 'oculos' },
+  { nome: 'Amina', pele: '#b57a50', cor: '#3f7f86', cab: 'lenco', ro: '#8b5a7c' },
+  { nome: 'Zeca', pele: '#7d4c31', cor: '#2a1d1b', cab: 'careca', ro: '#dd8f3d', ex: 'barba' },
+];
+globalThis.FALAS = {
+  oi: [['Oi! Hoje eu quero', 'Hi! Today I’d like', '¡Hola! Hoy quiero'], ['Que cheiro bom! Me vê', 'Smells great! Can I get', '¡Qué bien huele! Me pones'], ['Boa noite! Vim comer', 'Good evening! I’m here for', '¡Buenas noches! Vengo por'], ['Sem pressa, tá? Eu vou de', 'No rush at all, I’ll have', 'Sin prisa, ¿sí? Yo quiero']],
+  3: [['Ficou perfeito, dá para ver o capricho!', 'It’s perfect, I can taste the care!', '¡Quedó perfecto, se nota el cariño!'], ['Nossa, que delícia! Amanhã eu volto', 'Wow, delicious! I’ll be back tomorrow', '¡Qué delicia! Mañana vuelvo'], ['Era disso que eu precisava hoje', 'That’s just what I needed today', 'Justo lo que necesitaba hoy']],
+  2: [['Tá gostoso, valeu!', 'Tasty, thank you!', '¡Está rico, gracias!'], ['Gostei, só faltou um detalhe', 'I liked it, just one small detail off', 'Me gustó, solo faltó un detalle']],
+  1: [['Não era bem isso, mas eu como mesmo assim', 'Not quite what I asked for, but I’ll eat it anyway', 'No era justo eso, pero me lo como igual'], ['Hum, ficou diferente, mas tudo bem', 'Hmm, that’s different, but it’s all right', 'Mmm, quedó diferente, pero está bien']],
+};
