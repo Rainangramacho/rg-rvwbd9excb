@@ -14,7 +14,11 @@ globalThis.montarDia = (dia, receitas, casa = 'praca', agrado = null) => {
   const nova = !K.mistura && pratos.filter(id => RECEITAS[id].custo).at(-1); let quem, antes = null; const gente = sorteador(dia * 6101 + 7 + K.nivel * 307), N = clientesDoDia(dia, casa) + (agrado?.id === 'musica' ? MAIS_GENTE : 0); // gente: um sorteio só das pessoas, para os pedidos não dependerem de quem vem
   for (let i = 0; i < N; i++) {
     do { const v = gente(), F = FREGUESES.length, daqui = v < .45 ? null : v < .8 ? MORADORES[casa] : null; quem = v < .45 ? Math.floor(gente() * PRINCIPAIS) : daqui?.length ? daqui[Math.floor(gente() * daqui.length)] : Math.floor(gente() * F); } while (L.some(c => c.quem === quem)); // quase metade é dos principais, e o resto é mais gente do lugar; ninguém repete no mesmo dia
-    let receita = um(pratos); if (receita === antes && pratos.length > 1) receita = um(pratos.filter(id => id !== antes));
+    let receita;
+    if (K.mistura) { // na Cozinha do Mundo, cada cliente pede de uma cozinha diferente da pessoa anterior, todas aparecem no dia, e os pratos só se repetem quando acabam
+      const casaDe = x => RECEITAS[x].casa, vezes = x => L.filter(c => casaDe(c.receita) === x).length, todas = [...new Set(pratos.map(casaDe))], outras = todas.filter(x => !antes || x !== casaDe(antes)), C = outras.length ? outras : todas, menos = Math.min(...C.map(vezes));
+      const casaJa = um(C.filter(x => vezes(x) <= menos + (r() < .3 ? 1 : 0))), delas = pratos.filter(x => casaDe(x) === casaJa), novos = delas.filter(x => !L.some(c => c.receita === x)); receita = um(novos.length ? novos : delas);
+    } else { receita = um(pratos); if (receita === antes && pratos.length > 1) receita = um(pratos.filter(id => id !== antes)); }
     if (i === 1 && nova) receita = nova; if (dia === 1 && i < 2 && !K.mistura) receita = pratos[i % pratos.length]; if (agrado?.id === 'prato' && pratos.includes(agrado.prato) && (r() < .5 || conta(L.map(c => c.receita), agrado.prato) + N - i <= 2)) /* pelo menos dois pedidos */ receita = agrado.prato; antes = receita;
     let itens = [...RECEITAS[receita].itens]; const bebida = CASAS[RECEITAS[receita].casa].bebida, c = { quem, receita, mudou: [], ponto: null, bebida, cafe: receitas.includes(bebida) && r() < .45, fala: Math.floor(gente() * FALAS.oi.length * 1.8) }; // passou da lista: usa o cumprimento da própria pessoa
     const meio = itens.filter(x => x !== 'pao' && !INGREDIENTES[x].massa && !INGREDIENTES[x].base), v = r(), tira = meio.filter(x => !INGREDIENTES[x].frita && !INGREDIENTES[x].fixo);
