@@ -13,10 +13,10 @@ const NOME = ['Mão na Massa', 'Cozy Kitchen', 'Manos a la Masa']; // na loja: M
 
 // ---- peças de tela ----
 const ic = n => `<canvas class="ic" data-ic="${n}" aria-hidden="true"></canvas>`;
-const pintar = (raiz = document) => raiz.querySelectorAll('canvas[data-ic]').forEach(c => { if (c.dataset.feito !== c.dataset.ic && c.clientWidth) { Arte.icone(c, c.dataset.ic); c.dataset.feito = c.dataset.ic; } });
+const pintar = (raiz = document) => raiz.querySelectorAll('canvas[data-ic]').forEach(c => { if (c.dataset.feito !== c.dataset.ic && c.clientWidth) { Arte.icone(c, c.dataset.ic, !!c.closest('#pedido, #pedido2')); c.dataset.feito = c.dataset.ic; } });
 const topo = (titulo, extra = '') => `<header><button class="redondo" data-a="ir:${P ? 'pausa' : 'inicio'}" aria-label="${T('Voltar', 'Back', 'Volver')}"><svg viewBox="0 0 24 24"><path d="M15 4l2 2-6 6 6 6-2 2-8-8z"/></svg></button><h2>${titulo}</h2>${extra}<div class="ficha">${ic('moeda')}<b>${num(S.moedas)}</b></div></header>`;
 let tRecado; const recado = (t, ms = 2100) => { const el = $('#recado'); el.textContent = t; el.hidden = false; clearTimeout(tRecado); tRecado = setTimeout(() => { el.hidden = true; }, ms); };
-const itensHtml = (L, fim) => `<div class="itens${L[0] !== 'pao' && L.length + !!fim > 6 ? ' sete' : ''}">${L.map((id, i) => ic('item:' + (id === 'pao' ? i ? 'tampa' : 'base' : id))).join('')}${fim ? ic(fim) : ''}</div>`;
+const itensHtml = (L, fim) => `<div class="itens" style="--n:${(n => n > 6 ? Math.ceil(n / 2) : Math.max(n, 4))(L.length + !!fim)}">${L.map((id, i) => ic('item:' + (id === 'pao' ? i ? 'tampa' : 'base' : id))).join('')}${fim ? ic(fim) : ''}</div>`;
 const compra = (acao, custo, dia, hoje = S.dia) => dia > hoje ? `<button class="claro" disabled>${T('Dia', 'Day', 'Día')} ${dia}</button>` : `<button class="${S.moedas >= custo ? 'grande' : 'claro'}" data-a="${acao}" ${S.moedas >= custo ? '' : 'disabled'}>${num(custo)} ${ic('moeda')}</button>`;
 // a loja vende as receitas do lugar; na Cozinha do Mundo, as de todos os lugares que já são da pessoa
 const vende = r => S.dias[r.casa] && (r.casa === S.casa || CASAS[S.casa].mistura);

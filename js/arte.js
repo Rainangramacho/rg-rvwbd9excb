@@ -107,6 +107,12 @@ const pessoa = (g, f, t, hum = 'normal', o = {}) => {
   const by = f.ex === 'bigode' ? 5 : 0; if (hum === 'come') { const m = Math.sin(t * 13); ci(g, '#7b2f28', 0, -131 + by, 9, 5 + m * 3, 2.4); } else if (hum === 'feliz') { sv(g, '#7b2f28', `M-17 ${-138 + by}Q0 ${-134 + by} 17 ${-138 + by}Q14 ${-118 + by} 0 ${-118 + by}Q-14 ${-118 + by} -17 ${-138 + by}Z`, 2.6); ci(g, '#e8705a', 0, -123 + by, 8, 4, 0); } else li(g, tinta, hum === 'hm' ? `M-8 ${-131 + by}Q0 ${-134 + by} 9 ${-129 + by}` : `M-12 ${-135 + by}Q0 ${-125 + by} 12 ${-135 + by}`, 3.6, 0);
   if (f.ex === 'oculos') { for (const s of [-1, 1]) ci(g, '#ffffff30', s * 21, -163, 16, 15, 3.4); li(g, tinta, 'M-5 -165Q0 -169 5 -165M-37 -166L-50 -170M37 -166L50 -170', 3.4, 0); } cabeloFrente(g, f); g.restore();
 };
+const acena = (g, f, t) => { // braço que acena: a manga sai de trás do ombro, e o antebraço balança no cotovelo. Desenhar antes da pessoa
+  em(g, -99, -40, Math.sin(t * 5) * .16 - .1, 1, () => {
+    li(g, f.pele, 'M0 0L-7 -46', 19); for (const [a, l] of [[-.5, 21], [-.17, 25], [.14, 25], [.44, 21]]) em(g, -9, -62, a, 1, () => li(g, f.pele, `M0 -4V${-l}`, 7.5, 2.6)); li(g, f.pele, 'M0 -56L13 -67', 8, 2.6); ci(g, f.pele, -9, -62, 14, 14.5, 2.6); ci(g, f.pele, -8, -60, 12, 13, 0); li(g, f.pele, 'M-5 -36L-8 -54', 17, 0);
+  });
+  li(g, f.ro, 'M-56 -70Q-78 -58 -98 -38', 27); li(g, tom(f.ro, -.2), 'M-88 -34Q-80 -40 -76 -46', 3, 0);
+};
 const NINA = { nome: 'Nina', pele: '#c98d63', cor: '#5a2f26', cab: 'coque', ro: '#e3b23c' }, TONICO = { nome: 'Tonico', pele: '#8d5a3c', cor: '#d9d0ca', cab: 'curto', ro: '#fbf3e2', ex: 'bigode' };
 
 // ---------------------------------------------------------------- restaurante (parado: é desenhado uma vez só)
@@ -173,9 +179,19 @@ const ICONES = {
   mapa: g => { sv(g, '#fbf3e2', 'M-40 -28L-14 -38L14 -28L40 -38V28L14 38L-14 28L-40 38Z', 5); li(g, '#8fc466', 'M-14 -36V26M14 -26V36', 4, 0); sv(g, '#d2553d', 'M0 18C-20 -4 -16 -22 0 -22C16 -22 20 -4 0 18Z', 4); ci(g, '#fbf3e2', 0, -8, 5, 5, 0); }, rolo: g => { bx(g, '#1f3d33', -34, -8, 68, 30, 8, 5); ci(g, '#2f5747', 0, -8, 34, 18, 5); ci(g, '#fffdf6', 0, -8, 27, 13, 0); ci(g, '#f08a5c', 0, -8, 11, 6, 3); }, assado: g => { sv(g, '#d2553d', 'M0 42C-34 42 -40 10 -22 -10C-20 2 -12 4 -10 -2C-14 -22 -2 -36 8 -44C8 -26 34 -14 32 14C30 32 18 42 0 42Z', 5); sv(g, '#ffc24a', 'M0 36C-16 36 -18 18 -4 4C0 14 14 12 14 24C14 32 8 36 0 36Z', 0); }, sinal: g => { ci(g, '#5d9a52', 0, 0, 40, 40, 5); }, ponto: g => em(g, 0, 8, 0, .66, () => ITENS.carne(g, { t: 7 })), passada: g => em(g, 0, 8, 0, .66, () => ITENS.carne(g, { t: 13 })),
 };
 const coracaoMini = g => em(g, 0, 1, 0, .45, () => coracao(g, '#c9812a', 0));
-const icone = (cv, nome) => {
-  const d = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth * d, h = cv.clientHeight * d; cv.width = w; cv.height = h; const g = cv.getContext('2d'), e = Math.min(w, h) / 100; g.translate(w / 2, h / 2); g.scale(e, e); const [t, id] = nome.split(':');
+// justo: sem a margem em volta, com o desenho do tamanho que couber no canvas. É como os ingredientes aparecem no papel do pedido
+const icone = (cv, nome, justo) => {
+  const d = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth * d, h = cv.clientHeight * d; cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.translate(w / 2, h / 2);
+  if (justo) { const [x, y, l, a] = contorno(nome), e = Math.min(w * .97 / l, h * .97 / a, h / 100 * 2.2); g.scale(e, e); g.translate(-x - l / 2, -y - a / 2); desenhaIcone(g, nome, 100, 100, 1); } else { const e = Math.min(w, h) / 100; g.scale(e, e); desenhaIcone(g, nome, w, h, e); }
+};
+const contornos = {}, contorno = nome => contornos[nome] ??= (() => { // onde o desenho começa e termina, medido uma vez só: [x, y, largura, altura]
+  const N = 240, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.translate(N / 2, N / 2); desenhaIcone(g, nome, 100, 100, 1); const p = g.getImageData(0, 0, N, N).data; let a = N, b = N, x = 0, y = 0;
+  for (let i = 0; i < N * N; i++) if (p[i * 4 + 3] > 40) { const u = i % N, v = i / N | 0; a = Math.min(a, u); x = Math.max(x, u); b = Math.min(b, v); y = Math.max(y, v); }
+  return x < a ? [-50, -50, 100, 100] : [a - N / 2, b - N / 2, x - a + 1, y - b + 1];
+})();
+const desenhaIcone = (g, nome, w, h, e) => {
+  const [t, id] = nome.split(':');
   const beb = INGREDIENTES[id]?.bebida || RECEITAS[id]?.bebida; if (t === 'item') { em(g, 0, beb ? id === 'cafe' ? 16 : 34 : id === 'tampa' ? 12 : 4, 0, beb ? .95 : .7, () => ITENS[id](g)); } else if (t === 'prato') { const R = RECEITAS[id], K = CASAS[R.casa], a = R.itens.slice(1).reduce((s, x) => s + (ALTO[x] ?? 8), 0); if (R.bebida) em(g, 0, id === 'cafe' ? 18 : 34, 0, 1, () => ITENS[R.bebida](g)); else if (K.monta !== 'sanduiche') em(g, 0, 6, 0, .45, () => { pratoVazio(g); Arte.montar(g, K.monta, Object.assign(R.itens.map(x => ({ id: x })), R.fim ? { fim: { tipo: R.fim, t: 11 } } : {})); }); else em(g, 0, 10 + a * .33, 0, .66, () => pilha(g, R.itens.map((x, i) => ({ id: x, topo: i > 0 })))); } else if (t === 'cozido') em(g, 0, 6, 0, .68, () => ITENS[id](g, { t: PONTO[id][nome.split(':')[2]] + 2 })); else if (t === 'casa') { em(g, 0, 0, 0, Math.max(w / e / 560, h / e / 290), () => { g.translate(-556, -78); parede(g, { casa: id }); }); if (id === 'mundo') { em(g, 50 - w / e / 2, 20, 0, .42, () => { pratoVazio(g); Arte.montar(g, 'tigela', Object.assign(['alga', 'gohan', 'salmao'].map(x => ({ id: x })), { fim: { tipo: 'rolo' } })); }); em(g, 0, 30, 0, .4, () => { pratoVazio(g); pilha(g, RECEITAS.xsalada.itens.map((x, i) => ({ id: x, topo: i > 0 }))); }); } em(g, w / e / 2 - 50, 20, 0, .42, () => { pratoVazio(g); Arte.montar(g, CASAS[id].mistura ? 'forno' : CASAS[id].monta, Object.assign({ praca: ['pao', 'carne', 'queijo', 'alface', 'tomate', 'pao'], grelha: ['arroz', 'feijao', 'bife', 'ovo', 'batata'], cantina: ['espaguete', 'molho', 'almondega', 'manjericao'], oriental: ['alga', 'gohan', 'salmao', 'pepino'], pizzaria: ['disco', 'molho', 'mussarela', 'calabresa', 'manjericao'], mundo: ['disco', 'molho', 'mussarela', 'tomate', 'manjericao'] }[id].map((x, i) => ({ id: x, topo: i > 0 })), { fim: { tipo: id === 'oriental' ? 'rolo' : 'assado', t: 11 } })); }); } else if (t === 'cara') em(g, 0, 106, 0, .64, () => pessoa(g, FREGUESES[id], 1)); else ICONES[t]?.(g);
 };
-globalThis.Arte = { TAU, tinta, bx, ci, sv, li, em, tom, mistura, canvas, brilho, sombra, coracao, desenhaItem, ITENS, ALTO, pilha, pratoVazio, braco, maoAtras, maoFrente, faca, espatula, frigideira, cafeteira, pessoa, NINA, TONICO, parede, bancada, icone, mini, gato, disco, pote, VIME, CAIXAS, COZIDO, corCarne };
+globalThis.Arte = { TAU, tinta, bx, ci, sv, li, em, tom, mistura, canvas, brilho, sombra, coracao, desenhaItem, ITENS, ALTO, pilha, pratoVazio, braco, maoAtras, maoFrente, faca, espatula, frigideira, cafeteira, pessoa, acena, NINA, TONICO, parede, bancada, icone, mini, gato, disco, pote, VIME, CAIXAS, COZIDO, corCarne };
 }
