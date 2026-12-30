@@ -43,6 +43,7 @@ Arte.miniDecor = (g, tipo, id, casa) => {
   if (tipo === 'balcao') em(g, 0, 0, 0, .42, () => { g.translate(-640, -450); Arte.tampo(g, Arte.tema(casa, d)); em(g, 640, 540, 0, .9, () => Arte.pratoVazio(g, null)); });
   if (tipo === 'prato') em(g, 0, 4, 0, .62, () => Arte.pratoVazio(g, id || null));
   if (tipo === 'bicho') { sv(g, '#8fc4d8', 'M-200 -100H200V34H-200Z', 0); bx(g, '#c08a5c', -200, 32, 400, 14, 0, 3); if (id) em(g, 0, 32, 0, .92, () => Arte.BICHOS[id](g, 1)); }
+  if (tipo === 'lembranca') { sv(g, '#a45d44', 'M-200 -100H200V34H-200Z', 0); bx(g, '#d6a067', -200, 34, 400, 14, 0, 3); if (id) em(g, 0, 36, 0, .78, () => Arte.LEMBRANCAS[id](g, 1)); }
 };
 // O capricho das receitas melhoradas, na borda do prato. 2: ervas e gotas de molho; 3: também uma estrela dourada no palito
 Arte.capricho = (g, nivel) => {

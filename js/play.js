@@ -34,11 +34,11 @@ const juntar = (a, b) => { // a: deste aparelho (os ajustes dele ficam); b: da n
   const ra = riqueza(a), rb = riqueza(b), rico = rb > ra || rb === ra && (vaivem(b) - vaivem(a) || a.moedas - b.moedas) > 0 ? b : a, dias = maiores(a.dias, b.dias), jogos = {};
   for (const c in dias) { const L = [a.jogos[c], b.jogos[c]].filter(j => j && j.dia === dias[c]).sort((x, y) => y.feitos - x.feitos); if (L.length) jogos[c] = L[0]; } // dia parado no meio só serve se ainda for o dia atual do lugar
   const o = { ...b, ...a, dias, jogos, moedas: rico.moedas, casa: a.est.servidos ? a.casa : b.casa, melhorias: maiores(a.melhorias, b.melhorias), est: maiores(a.est, b.est), tut: Math.max(a.tut || 0, b.tut || 0), receitas: Object.keys(RECEITAS).filter(r => a.receitas.includes(r) || b.receitas.includes(r)),
-    decor: Object.keys(DECOR).filter(d => a.decor?.includes(d) || b.decor?.includes(d)), usa: { ...b.usa, ...a.usa }, nivel: maiores(a.nivel || {}, b.nivel || {}), agrado: { ...b.agrado, ...a.agrado } };
+    decor: Object.keys(DECOR).filter(d => a.decor?.includes(d) || b.decor?.includes(d)), usa: { ...b.usa, ...a.usa }, nivel: maiores(a.nivel || {}, b.nivel || {}), amigos: maiores(a.amigos || {}, b.amigos || {}), fav: maiores(a.fav || {}, b.fav || {}), agrado: { ...b.agrado, ...a.agrado } };
   for (const k in b) if (b[k] === true && k !== 'vibrar') o[k] = true; o.dia = total(o); return o;
 };
 // um progresso de uma versão mais nova do jogo pode ter lugares que esta não conhece; nesse caso é melhor não tocar na nuvem
-const conhece = s => s?.v === 1 && s.dias && s.est && Array.isArray(s.receitas) && s.receitas.every(r => RECEITAS[r]) && Object.keys(s.dias).every(c => CASAS[c]) && Object.keys(s.melhorias || {}).every(m => MELHORIAS[m]) && (s.decor || []).every(d => DECOR[d]) && Object.entries(s.nivel || {}).every(([r, n]) => RECEITAS[r] && n <= 3) && Object.values(s.agrado || {}).every(a => !a.id || AGRADOS[a.id]);
+const conhece = s => s?.v === 1 && s.dias && s.est && Array.isArray(s.receitas) && s.receitas.every(r => RECEITAS[r]) && Object.keys(s.dias).every(c => CASAS[c]) && Object.keys(s.melhorias || {}).every(m => MELHORIAS[m]) && (s.decor || []).every(d => DECOR[d]) && Object.entries(s.nivel || {}).every(([r, n]) => RECEITAS[r] && n <= 3) && Object.keys({ ...s.amigos, ...s.fav }).every(n => FREGUESES.some(f => f.nome === n)) && Object.values(s.agrado || {}).every(a => !a.id || AGRADOS[a.id]);
 
 const manda = (faz, dado) => Plataforma.play(faz, dado); let jogo = null, espera = null, sujo = false, relogio = 0, resolver = false, mandou = false, travado = false, avisado = false; const dadas = new Set(), pontos = {};
 const Play = globalThis.Play = {
