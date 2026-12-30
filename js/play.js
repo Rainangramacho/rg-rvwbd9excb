@@ -26,17 +26,18 @@ globalThis.PLACARES = {
 
 // Junta dois progressos sem perder nada que foi conquistado. As moedas vêm de quem construiu mais (moedas mais tudo o que já comprou),
 // porque somar ou pegar o maior número devolveria o que já foi gasto. Apagar o progresso sobe a "era", e a era maior vence sozinha.
-const riqueza = s => s.moedas + Object.keys(s.dias).reduce((v, c) => v + (CASAS[c].custo || 0), 0) + s.receitas.reduce((v, r) => v + (RECEITAS[r].custo || 0), 0) + Object.entries(s.melhorias).reduce((v, [m, k]) => v + MELHORIAS[m].custo.slice(0, k).reduce((a, b) => a + b, 0), 0);
+const riqueza = s => s.moedas + Object.keys(s.dias).reduce((v, c) => v + (CASAS[c].custo || 0), 0) + s.receitas.reduce((v, r) => v + (RECEITAS[r].custo || 0), 0) + Object.entries(s.melhorias).reduce((v, [m, k]) => v + MELHORIAS[m].custo.slice(0, k).reduce((a, b) => a + b, 0), 0) + (s.decor || []).reduce((v, d) => v + (DECOR[d]?.custo || 0), 0);
 const maiores = (a, b) => { const o = { ...a }; for (const k in b) o[k] = Math.max(o[k] || 0, b[k]); return o; };
 const juntar = (a, b) => { // a: deste aparelho (os ajustes dele ficam); b: da nuvem
   const { idioma, efeitos, musica, vibrar } = a, meus = { idioma, efeitos, musica, vibrar }, ea = a.era || 0, eb = b.era || 0; if (ea !== eb) return ea > eb ? { ...a } : { ...b, ...meus };
   const ra = riqueza(a), rb = riqueza(b), rico = rb > ra || rb === ra && b.moedas < a.moedas ? b : a, dias = maiores(a.dias, b.dias), jogos = {};
   for (const c in dias) { const L = [a.jogos[c], b.jogos[c]].filter(j => j && j.dia === dias[c]).sort((x, y) => y.feitos - x.feitos); if (L.length) jogos[c] = L[0]; } // dia parado no meio só serve se ainda for o dia atual do lugar
-  const o = { ...b, ...a, dias, jogos, moedas: rico.moedas, casa: a.est.servidos ? a.casa : b.casa, melhorias: maiores(a.melhorias, b.melhorias), est: maiores(a.est, b.est), tut: Math.max(a.tut || 0, b.tut || 0), receitas: Object.keys(RECEITAS).filter(r => a.receitas.includes(r) || b.receitas.includes(r)) };
+  const o = { ...b, ...a, dias, jogos, moedas: rico.moedas, casa: a.est.servidos ? a.casa : b.casa, melhorias: maiores(a.melhorias, b.melhorias), est: maiores(a.est, b.est), tut: Math.max(a.tut || 0, b.tut || 0), receitas: Object.keys(RECEITAS).filter(r => a.receitas.includes(r) || b.receitas.includes(r)),
+    decor: Object.keys(DECOR).filter(d => a.decor?.includes(d) || b.decor?.includes(d)), usa: { ...b.usa, ...a.usa } };
   for (const k in b) if (b[k] === true && k !== 'vibrar') o[k] = true; o.dia = total(o); return o;
 };
 // um progresso de uma versão mais nova do jogo pode ter lugares que esta não conhece; nesse caso é melhor não tocar na nuvem
-const conhece = s => s?.v === 1 && s.dias && s.est && Array.isArray(s.receitas) && s.receitas.every(r => RECEITAS[r]) && Object.keys(s.dias).every(c => CASAS[c]) && Object.keys(s.melhorias || {}).every(m => MELHORIAS[m]);
+const conhece = s => s?.v === 1 && s.dias && s.est && Array.isArray(s.receitas) && s.receitas.every(r => RECEITAS[r]) && Object.keys(s.dias).every(c => CASAS[c]) && Object.keys(s.melhorias || {}).every(m => MELHORIAS[m]) && (s.decor || []).every(d => DECOR[d]);
 
 const manda = (faz, dado) => Plataforma.play(faz, dado); let jogo = null, espera = null, sujo = false, relogio = 0, resolver = false, mandou = false, travado = false, avisado = false; const dadas = new Set(), pontos = {};
 const Play = globalThis.Play = {

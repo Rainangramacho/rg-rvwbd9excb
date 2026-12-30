@@ -5,6 +5,7 @@ globalThis.LARGURA = 1280; globalThis.ALTURA = 720;
 // onde fica o que existe em todos os lugares: [x, y, raio do toque, tamanho do pote se for diferente da escala do lugar]. Cada lugar completa com os ingredientes dele.
 globalThis.LUGAR = { tabua: [432, 596, 88], prato: [655, 570, 100], copo: [556, 462, 46], cafe: [1190, 425, 72], lixo: [1232, 632, 58], estufa: [1222, 531, 50], sino: [752, 366, 40], cliente: [630, 215, 135] };
 globalThis.BOCAS = [[890, 565, 78], [1062, 565, 78]];
+globalThis.BOCAS3 = [[855, 565, 58, .72], [975, 565, 58, .72], [1095, 565, 58, .72]]; // com a terceira boca, no mesmo fogão: o último número é o tamanho das panelas
 
 // Lugares, comprados com moedas. monta: como o prato é montado (sanduiche: pão embaixo e em cima; prato: cada coisa num canto; massa: a massa vem primeiro).
 // nivel: quanto o lugar é mais difícil (mais clientes, pedidos exigentes mais cedo, fogo mais forte). escala: tamanho dos potes.
@@ -165,13 +166,37 @@ globalThis.RECEITAS = {
 // custo: um valor por grau. Tudo ajuda um pouco, mas quem cozinha continua sendo a pessoa.
 // Equipamentos e ajudantes acompanham a pessoa em todos os lugares. dia: conta os dias somados de todos eles.
 globalThis.MELHORIAS = {
-  boca: { grupo: 'equipamento', dia: 2, custo: [70], nome: ['Segunda boca do fogão', 'Second burner', 'Segundo fuego'], desc: ['Dá para cozinhar duas coisas ao mesmo tempo', 'You can cook two things at once', 'Puedes cocinar dos cosas a la vez'] },
+  boca: { grupo: 'equipamento', dia: 2, custo: [70, 900], nome: ['Bocas do fogão', 'Stove burners', 'Fuegos de la cocina'], desc: ['Cada grau põe mais uma boca no fogão, até ter três', 'Each grade adds a burner to the stove, up to three', 'Cada grado suma un fuego, hasta tener tres'] },
   faca: { grupo: 'equipamento', dia: 3, custo: [60, 140], nome: ['Faca afiada', 'Sharp knife', 'Cuchillo afilado'], desc: ['Cada grau tira um corte na hora de fatiar', 'Each grade takes one cut off your slicing', 'Cada grado quita un corte al rebanar'] },
   potes: { grupo: 'equipamento', dia: 4, custo: [80, 160], nome: ['Potes maiores', 'Bigger tubs', 'Botes más grandes'], desc: ['Tudo o que você fatia rende mais 1 porção', 'Everything you slice gives 1 more portion', 'Todo lo que rebanas rinde 1 porción más'] },
   balcao: { grupo: 'equipamento', dia: 4, custo: [150], nome: ['Balcão para dois', 'Counter for two', 'Barra para dos'], desc: ['Atenda duas pessoas ao mesmo tempo, cada uma com o seu prato', 'Serve two people at once, each with their own plate', 'Atiende a dos personas a la vez, cada una con su plato'] },
   ferro: { grupo: 'equipamento', dia: 5, custo: [130], nome: ['Frigideira de ferro', 'Cast-iron pan', 'Sartén de hierro'], desc: ['A comida demora mais para queimar depois de pronta', 'Food takes longer to burn once it is ready', 'La comida tarda más en quemarse cuando ya está lista'] },
+  timer: { grupo: 'equipamento', dia: 6, custo: [320], nome: ['Campainha do ponto', 'Kitchen timer', 'Timbre de cocina'], desc: ['Toca quando a comida chega ao ponto do pedido, e de novo antes de queimar', 'Rings when food is cooked the way the customer wants, and again before it burns', 'Suena cuando la comida está como la pidieron, y otra vez antes de quemarse'] },
+  termica: { grupo: 'equipamento', dia: 8, custo: [450], nome: ['Tampa térmica', 'Warming lid', 'Tapa térmica'], desc: ['A comida da bandeja de sobras quase não esfria e perde bem menos valor', 'Food on the leftovers tray stays warm and loses far less value', 'La comida de la bandeja de sobras casi no se enfría y pierde mucho menos valor'] },
   nina: { grupo: 'ajudante', dia: 5, custo: [180], nome: ['Nina', 'Nina', 'Nina'], desc: ['Vai fatiando os ingredientes aos poucos, enquanto você cuida do resto', 'Slowly slices ingredients while you handle the rest', 'Va rebanando los ingredientes poco a poco, mientras te ocupas del resto'] },
   tonico: { grupo: 'ajudante', dia: 7, custo: [240], nome: ['Tonico', 'Tonico', 'Tonico'], desc: ['Conversa com a fila, então ninguém se importa de esperar', 'Chats with the line, so nobody minds the wait', 'Charla con la fila, así que a nadie le importa esperar'] },
+};
+
+// Decoração: só muda o visual. Compra uma vez e usa em qualquer lugar; cada lugar guarda a sua escolha.
+// tema: troca as cores e o padrão de TEMAS, em arte.js. Os desenhos dos padrões, da louça e dos bichos estão em js/decoracao.js.
+globalThis.TIPOS_DECOR = { parede: ['Parede', 'Walls', 'Pared'], balcao: ['Balcão', 'Counter', 'Barra'], prato: ['Pratos', 'Plates', 'Platos'], bicho: ['Bichinho da janela', 'Window pet', 'Mascota de la ventana'] };
+globalThis.DECOR = {
+  bolinhas: { tipo: 'parede', custo: 250, nome: ['Bolinhas', 'Polka dots', 'Lunares'], tema: { parede: '#d98f86', lista: '#f3cdbd', padrao: 'bolinhas', toldo: '#5f97a0' } },
+  azulejo: { tipo: 'parede', custo: 450, nome: ['Azulejo azul', 'Blue tiles', 'Azulejo azul'], tema: { parede: '#f2ecdc', lista: '#4f86a8', padrao: 'azulejo', toldo: '#3f6f8f', madeira: ['#3f6480', '#50789a', '#6f97b5'] } },
+  folhagem: { tipo: 'parede', custo: 700, nome: ['Folhagem', 'Leafy', 'Follaje'], tema: { parede: '#2f5a48', lista: '#4f8a63', padrao: 'folhagem', toldo: '#e9a93a' } },
+  estrelas: { tipo: 'parede', custo: 1200, nome: ['Noite estrelada', 'Starry night', 'Noche estrellada'], tema: { parede: '#2c3560', lista: '#f3d27a', padrao: 'estrelas', toldo: '#8c5f9c', madeira: ['#3a2f52', '#4d3f6b', '#6d5a8f'] } },
+  nogueira: { tipo: 'balcao', custo: 300, nome: ['Nogueira', 'Walnut', 'Nogal'], tema: { tampo: '#9a6a48', linha: '#7b5032', borda: ['#4d2f22', '#6b4430'], pano: '#e9a93a' } },
+  pintado: { tipo: 'balcao', custo: 500, nome: ['Madeira pintada', 'Painted wood', 'Madera pintada'], tema: { tampo: '#b5d3c6', linha: '#8fb5a6', borda: ['#4f7f78', '#6f9f96'], pano: '#4f7f78' } },
+  marmore: { tipo: 'balcao', custo: 800, nome: ['Mármore', 'Marble', 'Mármol'], tema: { tampo: '#e9e6e1', linha: '#a9acb5', borda: ['#5a5f6b', '#7f8693'], pano: '#5a5f6b', pedra: 'marmore' } },
+  granilite: { tipo: 'balcao', custo: 1400, nome: ['Granilite', 'Terrazzo', 'Terrazo'], tema: { tampo: '#f1dfd0', linha: '#d9bfae', borda: ['#a4553d', '#c9785a'], pano: '#c9503f', pedra: 'granilite' } },
+  porcelana: { tipo: 'prato', custo: 150, nome: ['Porcelana azul', 'Blue china', 'Porcelana azul'], louca: { prato: '#fdfcf8', lado: '#c5cfd8', anel: '#3f6f9f', fundo: '#e6edf2', enfeite: 'riscos' } },
+  florido: { tipo: 'prato', custo: 300, nome: ['Florido', 'Floral', 'Floreado'], louca: { prato: '#fff6ee', lado: '#dcc3b4', anel: '#e8a5a0', fundo: '#f7e6da', enfeite: 'flores' } },
+  barro: { tipo: 'prato', custo: 500, nome: ['Barro artesanal', 'Handmade clay', 'Barro artesanal'], louca: { prato: '#cf8a62', lado: '#9c5d3e', anel: '#f3dcc0', fundo: '#dda17c', enfeite: 'pintas' } },
+  dourado: { tipo: 'prato', custo: 900, nome: ['Azul e dourado', 'Navy and gold', 'Azul y dorado'], louca: { prato: '#34466f', lado: '#22304f', anel: '#e9b93f', fundo: '#46598a', enfeite: 'borda' } },
+  cachorro: { tipo: 'bicho', custo: 400, nome: ['Cachorro caramelo', 'Caramel dog', 'Perrito caramelo'] },
+  papagaio: { tipo: 'bicho', custo: 700, nome: ['Papagaio', 'Parrot', 'Loro'] },
+  coelho: { tipo: 'bicho', custo: 1100, nome: ['Coelho', 'Bunny', 'Conejo'] },
+  capivara: { tipo: 'bicho', custo: 2000, nome: ['Capivara', 'Capybara', 'Capibara'] },
 };
 
 // jeito de cada freguês. cor: cabelo (ou lenço), cab: penteado, ro: roupa, ex: acessório

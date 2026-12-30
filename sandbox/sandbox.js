@@ -5,7 +5,7 @@ const REAL = 'jogo-de-cozinha', CHAVE = REAL + '-sandbox', P0 = Storage.prototyp
 P0.getItem = function (k) { return ler.call(this, k === REAL ? CHAVE : k); };
 P0.setItem = function (k, v) { if (!travado) por.call(this, k === REAL ? CHAVE : k, v); };
 const DIA = 10, tudo = () => { let g = {}; try { g = JSON.parse(ler.call(localStorage, CHAVE) || ler.call(localStorage, REAL)) || {}; } catch { } const casas = Object.keys(CASAS);
-  return { v: 1, dia: casas.length * (DIA - 1) + 1, moedas: 999999, casa: g.casa in CASAS && ler.call(localStorage, CHAVE) ? g.casa : 'praca', dias: Object.fromEntries(casas.map(c => [c, DIA])), jogos: {}, receitas: Object.keys(RECEITAS), melhorias: todas(), tut: 2, viuOrdem: true, escolheu: true, idioma: g.idioma ?? null, efeitos: g.efeitos ?? .8, musica: g.musica ?? .5, vibrar: g.vibrar ?? true }; };
+  return { v: 1, dia: casas.length * (DIA - 1) + 1, moedas: 999999, casa: g.casa in CASAS && ler.call(localStorage, CHAVE) ? g.casa : 'praca', dias: Object.fromEntries(casas.map(c => [c, DIA])), jogos: {}, receitas: Object.keys(RECEITAS), melhorias: todas(), decor: Object.keys(DECOR), usa: {}, tut: 2, viuOrdem: true, escolheu: true, idioma: g.idioma ?? null, efeitos: g.efeitos ?? .8, musica: g.musica ?? .5, vibrar: g.vibrar ?? true }; };
 const todas = () => Object.fromEntries(Object.entries(MELHORIAS).map(([id, m]) => [id, m.custo.length]));
 const recomecar = s => { por.call(localStorage, CHAVE, JSON.stringify(s)); travado = true; location.reload(); }; // trava, porque o jogo grava ao fechar
 if (!ler.call(localStorage, CHAVE)) por.call(localStorage, CHAVE, JSON.stringify(tudo()));
