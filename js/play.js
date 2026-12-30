@@ -38,28 +38,36 @@ const juntar = (a, b) => { // a: deste aparelho (os ajustes dele ficam); b: da n
 // um progresso de uma versão mais nova do jogo pode ter lugares que esta não conhece; nesse caso é melhor não tocar na nuvem
 const conhece = s => s?.v === 1 && s.dias && s.est && Array.isArray(s.receitas) && s.receitas.every(r => RECEITAS[r]) && Object.keys(s.dias).every(c => CASAS[c]) && Object.keys(s.melhorias || {}).every(m => MELHORIAS[m]);
 
-const manda = (faz, dado) => Plataforma.play(faz, dado); let jogo = null, espera = null, sujo = false, relogio = 0, resolver = false, travado = false; const dadas = new Set(), pontos = {};
+const manda = (faz, dado) => Plataforma.play(faz, dado); let jogo = null, espera = null, sujo = false, relogio = 0, resolver = false, mandou = false, travado = false, avisado = false; const dadas = new Set(), pontos = {};
 const Play = globalThis.Play = {
   juntar, conhece, estado: 'fora', // fora: não há Play Games; saiu: dá para entrar; entrou
+  salvo: 0, erro: '', // hora em que a nuvem confirmou e o último erro, para mostrar nos ajustes
   lido: false, // só grava na nuvem depois de ler o que já estava lá
   ligar(j) { jogo = j; if (Plataforma.nativo) manda('comecar'); },
   // respostas do app
   chegou(m) {
     if (m.tipo === 'estado') { const antes = Play.estado; Play.estado = m.estado; if (m.estado === 'entrou' && (antes !== 'entrou' || !Play.lido)) manda('ler'); if (m.estado !== 'entrou') Play.lido = false; if (antes !== m.estado) jogo.redesenhar(); if (m.falhou) jogo.avisar('entrar'); }
-    if (m.tipo === 'nuvem') { let L; try { L = m.dados.filter(Boolean).map(t => JSON.parse(t)); } catch { return; } if (!L.every(conhece)) { travado = true; return; } espera = L; resolver = true; Play.aplicar(); }
+    if (m.tipo === 'salvou') { mandou = false; Play.salvo = Date.now(); Play.erro = ''; jogo.nota(); }
+    if (m.tipo === 'erro') { Play.erro = m.codigo; jogo.nota(); if (m.onde === 'salvar') { sujo = true; resolver = resolver || mandou; mandou = false; Play.depois(60000); } else if (m.fim) setTimeout(() => { if (Play.estado === 'entrou' && !Play.lido) manda('ler'); }, 60000); }
+    if (m.tipo === 'nuvem') { let L; try { L = m.dados.filter(Boolean).map(t => JSON.parse(t)); } catch { L = [{}]; } if (!L.every(conhece)) { travado = true; Play.erro = 'versao'; jogo.nota(); return; } espera = L; resolver = true; avisado = false; mandou = false; Play.aplicar(); }
   },
   // põe na mesa o que veio da nuvem; no meio de um dia, espera a pessoa sair
   aplicar() {
-    if (!espera || jogo.ocupado()) return; const L = espera; espera = null; const era = jogo.ler(), n = L.reduce(juntar, { ...era, est: { dias3: 0, ...era.est } }); Play.lido = true;
+    if (!espera) return;
+    if (jogo.ocupado()) { // aparelho recém-instalado: a pessoa abriu a cozinha antes de o progresso chegar, então ele entra na hora
+      if (!espera.some(b => b.est.servidos)) return; if (!jogo.ler().est.servidos) jogo.largar(); else if (!avisado && espera.some(b => b.est.servidos > jogo.ler().est.servidos)) { avisado = true; jogo.avisar('chegou'); } return;
+    }
+    const L = espera; espera = null; const era = jogo.ler(), n = L.reduce(juntar, { ...era, est: { dias3: 0, ...era.est } }); Play.lido = true;
     const ganhou = Object.keys(n.dias).length > Object.keys(era.dias).length || n.receitas.length > era.receitas.length || n.est.servidos > era.est.servidos; jogo.por({ ...n, nuvem: true }, ganhou); Play.mudou(); Play.agora();
   },
   // chamada a cada gravação do jogo
   mudou() {
     if (Play.estado !== 'entrou' || !jogo) return; const s = jogo.ler(), novas = Object.keys(CONQUISTAS).filter(k => !dadas.has(k) && CONQUISTAS[k].vale(s)); if (novas.length) { novas.forEach(k => dadas.add(k)); manda('conquistas', novas); }
     for (const k in PLACARES) { const v = PLACARES[k].valor(s); if (v > (pontos[k] || 0)) { pontos[k] = v; manda('placar', { qual: k, valor: v }); } }
-    sujo = true; if (!relogio) relogio = setTimeout(() => { relogio = 0; Play.agora(); }, 20000);
+    sujo = true; Play.depois(20000);
   },
-  agora() { if (!sujo || !Play.lido || travado || espera || Play.estado !== 'entrou') return; sujo = false; manda('salvar', { texto: JSON.stringify(jogo.ler()), resolver }); resolver = false; },
+  depois(ms) { if (!relogio) relogio = setTimeout(() => { relogio = 0; Play.agora(); }, ms); },
+  agora() { if (!sujo || !Play.lido || travado || espera || Play.estado !== 'entrou') return; sujo = false; mandou = resolver; manda('salvar', { texto: JSON.stringify(jogo.ler()), resolver }); resolver = false; },
   voltou() { if (Plataforma.nativo && jogo) manda('comecar'); }, // o jogo voltou para a frente: a pessoa pode ter entrado ou saído da conta
   entrar() { manda('entrar'); }, ver(o) { manda('ver', o); },
 };

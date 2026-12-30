@@ -56,6 +56,7 @@ Arte.CORTE = { tomate: ['#c2402f', '#f5937a', '#d94a35'], cebola: ['#b8649b', '#
 // na grelha cada coisa tem seu canto; na cantina a massa fica embaixo e o resto se espalha por cima
 const CANTO = { alface: [2, -30, 0], tomate: [36, -28, 1], batata: [62, -18, 2], arroz: [-58, -14, 3], farofa: [-14, 26, 5], feijao: [-50, 14, 4], bife: [44, -2, 6], frango: [20, 10, 7], linguica: [40, 24, 8], ovo: [48, -14, 9] };
 const EMCIMA = { teriyaki: [0, -8, 1], cebolinha: [0, -22, 6], gergelim: [0, -20, 6], moida: [0, -16, 2], mussarela: [0, -20, 3], calabresa: [0, -18, 4], tomate: [0, -18, 4], molho: [0, -12, 1], branco: [0, -12, 1], cogumelo: [22, -14, 2], tiras: [-20, -16, 3], almondega: [12, -22, 4], camarao: [-6, -24, 5], parmesao: [0, -26, 6], manjericao: [2, -34, 7] };
+Object.assign(Arte, { CANTO, EMCIMA });
 Arte.montar = (g, monta, L, cai = 1) => {
   if (monta === 'sanduiche') return Arte.pilha(g, L, cai); const M = monta === 'prato' ? CANTO : EMCIMA, conta = {}, fim = L.length - 1;
   L.map((x, i) => { const n = conta[x.id] = (conta[x.id] || 0) + 1, massa = INGREDIENTES[x.id].massa, [a, b, z] = massa ? [0, -4, 0] : M[x.id] || [0, 0, 5]; return { x, i, a: a + (n - 1) * (a > 20 ? -13 : 13), b: b - (n - 1) * 8, z: monta === 'massa' ? massa ? -1 : i : z + n * .1, e: massa ? 1.12 : x.id === 'gyoza' ? 1.3 : monta === 'prato' ? .62 : .8 }; }).sort((p, q) => p.z - q.z)
