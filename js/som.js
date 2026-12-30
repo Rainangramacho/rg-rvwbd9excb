@@ -16,12 +16,14 @@
     moeda: () => { nota(1319, 1319, .07, 'triangle', .06); nota(1760, 1760, .16, 'triangle', .06, .06); }, estrela: () => { nota(988, 988, .1, 'triangle', .09); nota(1319, 1319, .3, 'triangle', .09, .08); }, comprar: () => [659, 784, 988].forEach((f, i) => nota(f, f, .2, 'triangle', .08, i * .07)), nina: () => nota(700, 760, .08, 'sine', .04),
   };
   const ajusta = () => { if (!faixa) return; faixa.volume = Math.min(1, volMusica * volMusica * (baixo ? .4 : 1)); if (volMusica > 0 && !dorme) faixa.play().catch(() => {}); else faixa.pause(); };
+  const arquivo = n => `musica/${n}.m4a`;
   globalThis.Som = {
     abrir() { try { if (!ctx) { ctx = new (globalThis.AudioContext || webkitAudioContext)(); mestre = ctx.createGain(); mestre.connect(ctx.createDynamicsCompressor()).connect(ctx.destination); mestre.gain.value = efeitos * efeitos; ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(); chapa = ctx.createGain(); chapa.gain.value = 0; s.buffer = ruido; s.loop = true; b.type = 'highpass'; b.frequency.value = 3800; s.connect(b).connect(chapa).connect(mestre); s.start(); } if (ctx.state !== 'running' && !dorme) ctx.resume().catch(() => {}); ajusta(); } catch { } },
     tocar(n) { if (!ctx || ctx.state !== 'running' || efeitos <= 0 || !S[n]) return; const t = ctx.currentTime; if (t - (ultimo[n] ?? -9) < .04) return; ultimo[n] = t; S[n](); },
     chapa(n) { if (chapa) chapa.gain.setTargetAtTime([0, .035, .05][n] || 0, ctx.currentTime, .15); }, // n: quantas frigideiras em uso
-    musica(n) { if (n === atual) return; atual = n; if (faixa) { faixa.pause(); faixa.removeAttribute('src'); faixa.load(); } faixa = new Audio(`musica/${n}.m4a`); faixa.loop = true; ajusta(); },
+    // uma faixa só se repete; numa lista, quando uma acaba começa a próxima. i: por qual começar. O <audio> é sempre o mesmo, porque o iPhone só deixa tocar sozinho um que já foi liberado por um toque
+    musica(L, i = 0) { L = [].concat(L); if (L.join() === atual) return; atual = L.join(); if (!faixa) faixa = new Audio(); const poe = () => { faixa.src = arquivo(L[i++ % L.length]); ajusta(); }; faixa.pause(); faixa.loop = L.length < 2; faixa.onended = poe; poe(); },
     volumes(e, m) { efeitos = e; volMusica = m; if (mestre) mestre.gain.value = e * e; ajusta(); }, abafar(v) { baixo = v; ajusta(); },
     dormir(v) { dorme = v; if (ctx) (v ? ctx.suspend() : ctx.resume()).catch(() => {}); ajusta(); },
   };
