@@ -221,21 +221,60 @@ globalThis.DECOR = {
 };
 
 // jeito de cada freguês. cor: cabelo (ou lenço), cab: penteado, ro: roupa, ex: acessório
+// Clientes. Os dez primeiros (PRINCIPAIS) têm história e aparecem em todo lugar; quem tem casa mora perto dela, e os outros viajam.
+// cab: cabelo ou chapéu (ch: cor do chapéu). ex: acessórios, separados por espaço. rp: tipo de roupa (r2: segunda cor). w: largura do corpo. e: tamanho. oi: o cumprimento só dela, que termina no nome do prato, com até 28 letras
+globalThis.PRINCIPAIS = 10;
 globalThis.FREGUESES = [
-  { nome: 'Cida', pele: '#8d5a3c', cor: '#d9d0ca', cab: 'coque', ro: '#d9764a', ex: 'oculos' },
-  { nome: 'Jorge', pele: '#c98d63', cor: '#7b7470', cab: 'curto', ro: '#4f7f8f', ex: 'bigode' },
-  { nome: 'Bia', pele: '#f0c19c', cor: '#a4502d', cab: 'longo', ro: '#e3b23c', ex: 'sardas' },
-  { nome: 'Davi', pele: '#6b4029', cor: '#241a1c', cab: 'black', ro: '#5d9a72' },
-  { nome: 'Yumi', pele: '#f3cfa9', cor: '#2b2430', cab: 'chanel', ro: '#c65b6c' },
-  { nome: 'Raul', pele: '#e2ab80', cor: '#4a2f22', cab: 'bone', ro: '#7a6aa8', ex: 'barba' },
-  { nome: 'Lara', pele: '#a86d47', cor: '#33201b', cab: 'cachos', ro: '#efe0c6', ex: 'brinco' },
-  { nome: 'Otto', pele: '#f5d0b5', cor: '#d9a441', cab: 'curto', ro: '#b4483c', ex: 'oculos' },
-  { nome: 'Amina', pele: '#b57a50', cor: '#3f7f86', cab: 'lenco', ro: '#8b5a7c' },
-  { nome: 'Zeca', pele: '#7d4c31', cor: '#2a1d1b', cab: 'careca', ro: '#dd8f3d', ex: 'barba' },
+  { nome: 'Cida', pele: '#8d5a3c', cor: '#d9d0ca', cab: 'coque', ro: '#d9764a', ex: 'oculos colar', oi: ['Boa noite, turma! Quero', 'Evening, class! I’ll have', '¡Buenas, clase! Quiero'] },
+  { nome: 'Jorge', pele: '#c98d63', cor: '#7b7470', cab: 'curto', ro: '#4f7f8f', ex: 'bigode', rp: 'colete', r2: '#7a5a3c', oi: ['Perdi a hora! Quero', 'Is it dinner yet? I’ll have', '¡Perdí la hora! Quiero'] },
+  { nome: 'Bia', pele: '#f0c19c', cor: '#a4502d', cab: 'longo', ro: '#e3b23c', ex: 'sardas', rp: 'macacao', r2: '#5d8a5a', oi: ['Hoje reguei tudo! Me vê', 'All watered! I’ll have', '¡Ya regué todo! Quiero'] },
+  { nome: 'Davi', pele: '#6b4029', cor: '#241a1c', cab: 'black', ro: '#5d9a72', oi: ['Saí do ensaio agora! Quero', 'Done rehearsing! I’ll have', '¡Salí del ensayo! Quiero'] },
+  { nome: 'Yumi', pele: '#f3cfa9', cor: '#2b2430', cab: 'chanel', ro: '#c65b6c', rp: 'listras', r2: '#f3e3d0', oi: ['Posso te desenhar? Quero', 'Can I draw you? I’ll have', '¿Te puedo dibujar? Quiero'] },
+  { nome: 'Raul', pele: '#e2ab80', cor: '#4a2f22', cab: 'bone', ro: '#7a6aa8', ex: 'barba', w: 1.1, rp: 'xadrez', r2: '#5a4a86', oi: ['Estacionei ali fora! Quero', 'Truck’s parked! I’ll have', '¡Ya estacioné! Quiero'] },
+  { nome: 'Lara', pele: '#a86d47', cor: '#33201b', cab: 'cachos', ro: '#efe0c6', ex: 'brinco', oi: ['Já vou pro turno! Quero', 'Night shift fuel! I’ll have', '¡Voy al turno! Quiero'] },
+  { nome: 'Otto', pele: '#f5d0b5', cor: '#d9a441', cab: 'curto', ro: '#b4483c', ex: 'oculos', rp: 'gravata', r2: '#2f4f6a', oi: ['Vou anotar tudo! Quero', 'I’m taking notes! I’d like', '¡Voy a tomar nota! Quiero'] },
+  { nome: 'Amina', pele: '#b57a50', cor: '#3f7f86', cab: 'lenco', ro: '#8b5a7c', oi: ['A balsa atracou! Quero', 'Ferry’s docked! I’ll have', '¡Llegó la balsa! Quiero'] },
+  { nome: 'Zeca', pele: '#7d4c31', cor: '#2a1d1b', cab: 'careca', ro: '#dd8f3d', ex: 'barba', oi: ['Que fome de leão! Quero', 'Hungry as a lion! I’ll have', '¡Hambre de león! Quiero'] },
+  // praça
+  { nome: 'Nilza', casa: 'praca', pele: '#a86d47', cor: '#8a8078', cab: 'ondas', ro: '#5f9a6a', ex: 'flor brinco', w: 1.1, rp: 'bolinhas', r2: '#cfe6c8', oi: ['Vendi as rosas! Quero', 'Sold all my roses! I’ll have', '¡Vendí las rosas! Quiero'] },
+  { nome: 'Tião', casa: 'praca', pele: '#5f3a26', cor: '#cfc8c2', cab: 'calvo', ro: '#c8432f', ex: 'bigode', rp: 'listras', r2: '#fbf3e2', oi: ['Pausa da pipoca! Me vê', 'Popcorn break! I’ll have', '¡Hora de cenar! Quiero'] },
+  { nome: 'Caio', casa: 'praca', pele: '#e2ab80', cor: '#5a3a28', cab: 'touca', ch: '#e3b23c', ro: '#4a5a6a', rp: 'capuz', w: .92, oi: ['Vim de skate! Vou querer', 'Skated all the way! I’d like', '¡Vine en patineta! Quiero'] },
+  { nome: 'Dora', casa: 'praca', pele: '#f0c19c', cor: '#3a2a26', cab: 'rabo', ro: '#e3b23c', ex: 'sardas', rp: 'gola', oi: ['Entreguei tudo! Quero', 'Last letter’s in! I’ll have', '¡Última carta! Quiero'] },
+  { nome: 'Beto', casa: 'praca', pele: '#b57a50', cor: '#2a1d1b', cab: 'boina', ch: '#6a5a4a', ro: '#fbf3e2', ex: 'cavanhaque', w: 1.12, rp: 'colete', r2: '#4a4a55', oi: ['Deixei o táxi ali! Quero', 'My cab’s outside! I’ll have', '¡Dejé el taxi! Quiero'] },
+  // serra
+  { nome: 'Ivone', casa: 'grelha', pele: '#f5d0b5', cor: '#e6ddd6', cab: 'chapeu', ch: '#e3c27a', ro: '#d9a441', ex: 'oculos', oi: ['Colhi mel hoje! Quero', 'The bees say hi! I’ll have', '¡Traje miel! Quiero'] },
+  { nome: 'Chico', casa: 'grelha', pele: '#8d5a3c', cor: '#2a1d1b', cab: 'dreads', ro: '#7a8a4a', rp: 'casaco', r2: '#efe0c6', e: 1.05, oi: ['Subi o morro todo! Quero', 'Hiked the hill! I’d like', '¡Subí el cerro! Quiero'] },
+  { nome: 'Malu', casa: 'grelha', pele: '#c98d63', cor: '#7a2f3a', cab: 'coques', ro: '#8a6a9a', ex: 'argola', rp: 'macacao', r2: '#c98a5c', oi: ['Tem argila em mim? Quero', 'Is there clay on me? I’d like', '¿Tengo barro? Quiero'] },
+  { nome: 'Nonato', casa: 'grelha', pele: '#7d4c31', cor: '#4a4040', cab: 'chapeu', ch: '#8a5630', ro: '#c65b3c', ex: 'bigode', w: 1.08, rp: 'gola', oi: ['Toquei sanfona! Quero', 'Played all day! I’d like', '¡Toqué mucho! Quiero'] },
+  { nome: 'Tainá', casa: 'grelha', pele: '#b87a4e', cor: '#1f1a1e', cab: 'franja', ro: '#4f7a4a', ex: 'colar', rp: 'gola', oi: ['Vi um tucano hoje! Quero', 'Saw a toucan! I’d like', '¡Hoy vi un tucán! Quiero'] },
+  // porto
+  { nome: 'Marina', casa: 'cantina', pele: '#d9a077', cor: '#c9803a', cab: 'trancas', ro: '#f3e3a0', ex: 'sardas', rp: 'macacao', r2: '#3f6a8a', oi: ['O mar ajudou! Quero', 'Good fishing! I’ll have', '¡Buena pesca! Quiero'] },
+  { nome: 'Enzo', casa: 'cantina', pele: '#f3cfa9', cor: '#3a2a26', cab: 'topete', ro: '#f3b8c0', w: 1.06, rp: 'listras', r2: '#fbf3e2', ex: 'bigode', oi: ['Chega de sorvete! Quero', 'No ice cream! I’ll have', '¡Basta de helado! Quiero'] },
+  { nome: 'Olga', casa: 'cantina', pele: '#f5d0b5', cor: '#d8d8dc', cab: 'raspado', ro: '#2f5a7a', ex: 'argola', rp: 'capuz', e: 1.05, oi: ['Mergulhei hoje! Quero', 'I saw a seahorse! I’ll have', '¡Hoy buceé mucho! Quiero'] },
+  { nome: 'Samir', casa: 'cantina', pele: '#a86d47', cor: '#2a2020', cab: 'turbante', ch: '#d9764a', ro: '#e6dcc8', ex: 'barba', rp: 'casaco', r2: '#5f8a92', oi: ['Remendei a rede! Quero', 'Nets are mended! I’ll have', '¡Cosí las redes! Quiero'] },
+  { nome: 'Pilar', casa: 'cantina', pele: '#c98d63', cor: '#e6c06a', cab: 'ondas', ro: '#3fa0a0', ex: 'sol', w: .94, oi: ['Peguei onda hoje! Quero', 'Surfed all day! I’ll have', '¡Surfeé todo el día! Quiero'] },
+  // bambu
+  { nome: 'Kenji', casa: 'oriental', pele: '#f0c8a0', cor: '#c8c2be', cab: 'curto', ro: '#5a7a5a', ex: 'cavanhaque', rp: 'colete', r2: '#3a4a3a', oi: ['Podei o bonsai! Quero', 'Bonsai’s trimmed! I’d like', '¡Podé el bonsái! Quiero'] },
+  { nome: 'Mei', casa: 'oriental', pele: '#f3cfa9', cor: '#2b2430', cab: 'coques', ro: '#e8a0a8', ex: 'laco', rp: 'bolinhas', r2: '#fff3ee', w: .94, oi: ['Dobrei mil tsurus! Quero', 'Folded 1,000 cranes! I’d like', '¡Hice mil grullas! Quiero'] },
+  { nome: 'Haru', casa: 'oriental', pele: '#e8b88e', cor: '#4a6ab0', cab: 'espetado', ro: '#33333f', ex: 'fones', rp: 'capuz', w: .92, oi: ['Acabou a prova! Vou de', 'Exams are over! I’ll have', '¡Adiós, examen! Quiero'] },
+  { nome: 'Lin', casa: 'oriental', pele: '#e2ab80', cor: '#1f1a1e', cab: 'rabo', ro: '#b8563c', ex: 'pinta', rp: 'macacao', r2: '#6a5040', oi: ['Terminei uma cadeira! Quero', 'I built a chair! I’ll have', '¡Terminé una silla! Quiero'] },
+  { nome: 'Tadeu', casa: 'oriental', pele: '#6b4029', cor: '#e6ddd6', cab: 'calvo', ro: '#7a9a6a', ex: 'oculos barba', w: 1.1, oi: ['Já provei 90 chás! Quero', '90 teas so far! I’ll have', '¡Ya probé 90 tés! Quiero'] },
+  // colina da nonna
+  { nome: 'Rosa', casa: 'pizzaria', pele: '#f0c19c', cor: '#5f97a0', cab: 'lenco', ro: '#d9808a', ex: 'brinco', w: 1.14, rp: 'bolinhas', r2: '#fbe3e0', oi: ['Já assei meu pão! Quero', 'Bread’s baking! I’ll have', '¡Mi pan se hornea! Quiero'] },
+  { nome: 'Gino', casa: 'pizzaria', pele: '#e2ab80', cor: '#5a4a42', cab: 'boina', ch: '#8c3a3a', ro: '#f3e3bd', ex: 'bigode', w: 1.16, rp: 'colete', r2: '#6a5a3a', oi: ['O queijo ficou bom! Quero', 'Cheese is ready! I’ll have', '¡Probé mi queso! Quiero'] },
+  { nome: 'Pietra', casa: 'pizzaria', pele: '#8d5a3c', cor: '#33201b', cab: 'trancas', ro: '#e8703a', ex: 'sol', rp: 'listras', r2: '#33333f', w: .92, oi: ['Pedalei 40 km! Mereço', 'Biked 25 miles! I’d like', '¡Pedaleé 40 km! Merezco'] },
+  { nome: 'Téo', casa: 'pizzaria', pele: '#5f3a26', cor: '#1f1719', cab: 'black', ro: '#33406a', ex: 'oculos', rp: 'gola', oi: ['O céu está limpo! Quero', 'Clear skies tonight! I’d like', '¡Noche de estrellas! Quiero'] },
+  { nome: 'Fabi', casa: 'pizzaria', pele: '#f5d0b5', cor: '#c8502d', cab: 'franja', ro: '#33333f', ex: 'laco sardas', rp: 'gola', w: .94, oi: ['Troquei as cordas! Me vê', 'New violin strings! I’d like', '¡Toqué el violín! Quiero'] },
+  // de passagem
+  { nome: 'Max', pele: '#e8b88e', cor: '#c98a3a', cab: 'moicano', ro: '#5f7a4a', ex: 'barba argola', rp: 'casaco', r2: '#d9b27a', oi: ['Vim de mochilão! Quero', 'Just backpacked in! I’d like', '¡Llegué de mochila! Quiero'] },
+  { nome: 'Zuri', pele: '#54321f', cor: '#1a1416', cab: 'turbante', ch: '#e3b23c', ro: '#c8432f', ex: 'argola colar', oi: ['Que luz linda hoje! Quero', 'What lovely light! I’d like', '¡Qué linda luz hoy! Quiero'] },
+  { nome: 'Igor', pele: '#f3d8c4', cor: '#241a1c', cab: 'cartola', ch: '#3a3048', ro: '#5a3a6a', ex: 'cavanhaque', rp: 'gravata', r2: '#d2553d', e: 1.04, oi: ['Nada nesta manga! Quero', 'Abracadabra! I’d like', '¡Nada en la manga! Quiero'] },
+  { nome: 'Lola', pele: '#d9a077', cor: '#d95a8a', cab: 'cachos', ro: '#f3b23c', ex: 'pinta laco', rp: 'bolinhas', r2: '#d2553d', oi: ['O circo chegou! Hoje quero', 'The circus is here! I’d like', '¡Llegó el circo! Quiero'] },
+  { nome: 'Elias', pele: '#8d5a3c', cor: '#3a2a26', cab: 'touca', ch: '#8a4a3a', ro: '#7a5a3c', ex: 'cachecol barba', r2: '#e9b13f', oi: ['Pousei o balão! Quero', 'Landed my balloon! I’d like', '¡Aterricé mi globo! Quiero'] },
 ];
 globalThis.FALAS = {
-  oi: [['Oi! Hoje eu quero', 'Hi! Today I’d like', '¡Hola! Hoy quiero'], ['Que cheiro bom! Me vê', 'Smells great! Can I get', '¡Qué bien huele! Me pones'], ['Boa noite! Vim comer', 'Good evening! I’m here for', '¡Buenas noches! Vengo por'], ['Sem pressa, tá? Eu vou de', 'No rush at all, I’ll have', 'Sin prisa, ¿sí? Yo quiero']],
-  3: [['Ficou perfeito, dá para ver o capricho!', 'It’s perfect, I can taste the care!', '¡Quedó perfecto, se nota el cariño!'], ['Nossa, que delícia! Amanhã eu volto', 'Wow, delicious! I’ll be back tomorrow', '¡Qué delicia! Mañana vuelvo'], ['Era disso que eu precisava hoje', 'That’s just what I needed today', 'Justo lo que necesitaba hoy']],
-  2: [['Tá gostoso, valeu!', 'Tasty, thank you!', '¡Está rico, gracias!'], ['Gostei, só faltou um detalhe', 'I liked it, just one small detail off', 'Me gustó, solo faltó un detalle']],
-  1: [['Não era bem isso, mas eu como mesmo assim', 'Not quite what I asked for, but I’ll eat it anyway', 'No era justo eso, pero me lo como igual'], ['Hum, ficou diferente, mas tudo bem', 'Hmm, that’s different, but it’s all right', 'Mmm, quedó diferente, pero está bien']],
+  oi: [['Oi! Hoje eu quero', 'Hi! Today I’d like', '¡Hola! Hoy quiero'], ['Que cheiro bom! Me vê', 'Smells great! Can I get', '¡Qué bien huele! Quiero'], ['Boa noite! Vim comer', 'Good evening! I’ll have', '¡Buenas noches! Quiero'], ['Sem pressa, tá? Quero', 'No rush at all, I’ll have', 'Sin prisa, ¿sí? Yo quiero'], ['Voltei! Hoje vou de', 'I’m back! Today I’ll have', '¡Volví! Hoy quiero'], ['Sonhei com este prato:', 'I dreamed about this:', 'Soñé con este plato:'], ['Me indicaram este:', 'A friend told me to try', 'Me recomendaron:'], ['O dia foi longo! Quero', 'What a day! I’ll have', '¡Qué día largo! Quiero'], ['Adoro vir aqui! Me vê', 'Love it here! I’ll have', '¡Amo venir aquí! Quiero'], ['Hoje eu mereço! Quero', 'I deserve a treat! I’d like', '¡Me lo merezco! Quiero'], ['Pensei muito e escolhi', 'I’ve decided! I’ll have', 'Lo pensé mucho y elegí'], ['Pode caprichar! Quero', 'Make it special! I’d like', '¡Con cariño, eh! Quiero']],
+  3: [['Ficou perfeito, dá para ver o capricho!', 'It’s perfect, I can taste the care!', '¡Quedó perfecto, se nota el cariño!'], ['Nossa, que delícia! Amanhã eu volto', 'Wow, delicious! I’ll be back tomorrow', '¡Qué delicia! Mañana vuelvo'], ['Era disso que eu precisava hoje', 'That’s just what I needed today', 'Justo lo que necesitaba hoy'], ['Vou contar para todo mundo!', 'I’m telling everyone!', '¡Se lo voy a contar a todos!'], ['Fechei até os olhos para comer', 'I had to close my eyes for that one', 'Hasta cerré los ojos para comer'], ['Tem gosto de casa', 'It tastes like home', 'Sabe a casa'], ['Raspei o prato e nem disfarcei', 'I scraped the plate, no shame', 'Dejé el plato limpio, sin vergüenza'], ['Você tem mão boa, hein?', 'You’ve got the touch!', '¡Qué buena mano tienes!'], ['Meu dia acabou de melhorar', 'My day just got better', 'Mi día acaba de mejorar'], ['Dá até pena de ter acabado', 'I’m sad it’s already gone', 'Da pena que se haya acabado']],
+  2: [['Tá gostoso, valeu!', 'Tasty, thank you!', '¡Está rico, gracias!'], ['Gostei, só faltou um detalhe', 'I liked it, just one small detail off', 'Me gustó, solo faltó un detalle'], ['Bom! Quase do jeitinho que eu pedi', 'Good! Almost how I asked for it', '¡Bueno! Casi como lo pedí'], ['Matou a minha fome, valeu mesmo', 'That hit the spot, thanks a lot', 'Me quitó el hambre, muchas gracias'], ['Comi tudo, então está aprovado', 'I ate it all, so it passes', 'Me lo comí todo, así que aprobado']],
+  1: [['Não era bem isso, mas eu como mesmo assim', 'Not quite what I asked for, but I’ll eat it anyway', 'No era justo eso, pero me lo como igual'], ['Hum, ficou diferente, mas tudo bem', 'Hmm, that’s different, but it’s all right', 'Mmm, quedó diferente, pero está bien'], ['Acho que esse era de outra pessoa', 'I think this was someone else’s', 'Creo que este era de otra persona'], ['Foi uma surpresa! Amanhã a gente tenta de novo', 'That was a surprise! Let’s try again tomorrow', '¡Fue una sorpresa! Mañana lo intentamos otra vez']],
 };

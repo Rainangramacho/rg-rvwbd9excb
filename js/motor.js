@@ -7,15 +7,16 @@ globalThis.clientesDoDia = (dia, casa = 'praca') => Math.min(10, 3 + Math.ceil(C
 globalThis.receitasDe = (casa, L) => CASAS[casa].mistura ? L : L.filter(id => RECEITAS[id].casa === casa);
 globalThis.usados = receitas => new Set(receitas.flatMap(r => [...RECEITAS[r].itens, RECEITAS[r].bebida].filter(Boolean)));
 
+const MORADORES = {}; FREGUESES.forEach((f, i) => { if (f.casa) (MORADORES[f.casa] ||= []).push(i); });
 // Os pedidos do dia saem de um sorteio com semente, então fechar e abrir o jogo não muda nada.
 globalThis.montarDia = (dia, receitas, casa = 'praca', agrado = null) => {
   const K = CASAS[casa], d = dia + K.nivel * 2, r = sorteador(dia * 7919 + 13 + K.nivel * 101), pratos = receitas.filter(id => RECEITAS[id].itens.length), L = [], um = a => a[Math.floor(r() * a.length)];
-  const nova = !K.mistura && pratos.filter(id => RECEITAS[id].custo).at(-1); let quem, antes = null;
-  for (let i = 0; i < clientesDoDia(dia, casa) + (agrado?.id === 'musica' ? MAIS_GENTE : 0); i++) {
-    do quem = Math.floor(r() * FREGUESES.length); while (L.slice(-4).some(c => c.quem === quem));
+  const nova = !K.mistura && pratos.filter(id => RECEITAS[id].custo).at(-1); let quem, antes = null; const gente = sorteador(dia * 6101 + 7 + K.nivel * 307), N = clientesDoDia(dia, casa) + (agrado?.id === 'musica' ? MAIS_GENTE : 0); // gente: um sorteio só das pessoas, para os pedidos não dependerem de quem vem
+  for (let i = 0; i < N; i++) {
+    do { const v = gente(), F = FREGUESES.length, daqui = v < .45 ? null : v < .8 ? MORADORES[casa] : null; quem = v < .45 ? Math.floor(gente() * PRINCIPAIS) : daqui?.length ? daqui[Math.floor(gente() * daqui.length)] : Math.floor(gente() * F); } while (L.some(c => c.quem === quem)); // quase metade é dos principais, e o resto é mais gente do lugar; ninguém repete no mesmo dia
     let receita = um(pratos); if (receita === antes && pratos.length > 1) receita = um(pratos.filter(id => id !== antes));
-    if (i === 1 && nova) receita = nova; if (dia === 1 && i < 2 && !K.mistura) receita = pratos[i % pratos.length]; if (agrado?.id === 'prato' && pratos.includes(agrado.prato) && r() < .5) receita = agrado.prato; antes = receita;
-    let itens = [...RECEITAS[receita].itens]; const bebida = CASAS[RECEITAS[receita].casa].bebida, c = { quem, receita, mudou: [], ponto: null, bebida, cafe: receitas.includes(bebida) && r() < .45, fala: Math.floor(r() * FALAS.oi.length) };
+    if (i === 1 && nova) receita = nova; if (dia === 1 && i < 2 && !K.mistura) receita = pratos[i % pratos.length]; if (agrado?.id === 'prato' && pratos.includes(agrado.prato) && (r() < .5 || conta(L.map(c => c.receita), agrado.prato) + N - i <= 2)) /* pelo menos dois pedidos */ receita = agrado.prato; antes = receita;
+    let itens = [...RECEITAS[receita].itens]; const bebida = CASAS[RECEITAS[receita].casa].bebida, c = { quem, receita, mudou: [], ponto: null, bebida, cafe: receitas.includes(bebida) && r() < .45, fala: Math.floor(gente() * FALAS.oi.length * 1.8) }; // passou da lista: usa o cumprimento da própria pessoa
     const meio = itens.filter(x => x !== 'pao' && !INGREDIENTES[x].massa && !INGREDIENTES[x].base), v = r(), tira = meio.filter(x => !INGREDIENTES[x].frita && !INGREDIENTES[x].fixo);
     const sem = () => { const x = um(tira); itens = itens.filter(y => y !== x); c.mudou.push(['sem', x]); }, dobro = () => { const x = um(meio.filter(y => !INGREDIENTES[y].pontos && !INGREDIENTES[y].unico && itens.includes(y))); if (x) { itens.splice(itens.indexOf(x), 0, x); c.mudou.push(['dobro', x]); } };
     if (d > 2 && v < .28 && meio.length > (K.nivel ? 1 : 2) && tira.length) { sem(); if (K.nivel && d > 7 && v < Math.min(.2, .07 * K.nivel)) dobro(); } // nos lugares mais difíceis, às vezes vêm dois pedidos de uma vez
