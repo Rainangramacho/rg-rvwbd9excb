@@ -177,6 +177,19 @@ globalThis.MELHORIAS = {
   tonico: { grupo: 'ajudante', dia: 7, custo: [240], nome: ['Tonico', 'Tonico', 'Tonico'], desc: ['Conversa com a fila, então ninguém se importa de esperar', 'Chats with the line, so nobody minds the wait', 'Charla con la fila, así que a nadie le importa esperar'] },
 };
 
+// Receitas sobem até o nível 3. Cada nível rende 25% a mais e deixa o prato mais bonito (Arte.capricho).
+const PASSO5 = v => Math.max(5, Math.round(v / 5) * 5);
+globalThis.precoDe = (id, nivel = 1) => Math.round(RECEITAS[id].preco * (1 + .25 * (nivel - 1)));
+globalThis.custoNivel = (id, nivel) => PASSO5(RECEITAS[id].preco * (nivel === 2 ? 4 : 9)); // nivel: para qual vai subir
+// Agrados do dia: um por dia em cada lugar, comprado antes de abrir. O preço acompanha o cardápio, então pesa igual no começo e no fim do jogo.
+globalThis.AGRADOS = {
+  flores: { nome: ['Flores no balcão', 'Counter flowers', 'Flores en la barra'], desc: ['Cada prato com 3 corações rende 20% a mais', 'Every dish that gets 3 hearts earns 20% more', 'Cada plato con 3 corazones da un 20% más'] },
+  musica: { nome: ['Vitrola tocando', 'Record player', 'Tocadiscos'], desc: ['A música atrai mais gente, e hoje vêm 2 clientes a mais', 'Music draws a crowd, so 2 more customers come today', 'La música atrae a la gente, y hoy vienen 2 clientes más'] },
+  prato: { nome: ['Prato do dia', 'Dish of the day', 'Especial del día'], desc: ['Muito mais gente pede o prato escolhido, que rende 20% a mais', 'Many more people order the dish you pick, and it earns 20% more', 'Mucha más gente pide el plato elegido, que da un 20% más'] },
+};
+globalThis.DIA_AGRADO = 4; globalThis.MAIS_GENTE = 2;
+globalThis.custoAgrado = (id, { dia, receitas, casa, nivel = {}, prato }) => { const L = receitas.filter(r => RECEITAS[r].itens.length), medio = L.reduce((s, r) => s + precoDe(r, nivel[r]), 0) / L.length, n = clientesDoDia(dia, casa); return PASSO5((CASAS[casa].mistura ? 1.4 : 1) * (id === 'musica' ? medio * 2 : id === 'flores' ? medio * n * .18 : n * (medio * .12 + .5 * Math.max(0, precoDe(prato, nivel[prato]) - medio)))); }; // prato do dia mais caro que a média do cardápio custa mais, senão o mais caro seria sempre a melhor escolha
+
 // Decoração: só muda o visual. Compra uma vez e usa em qualquer lugar; cada lugar guarda a sua escolha.
 // tema: troca as cores e o padrão de TEMAS, em arte.js. Os desenhos dos padrões, da louça e dos bichos estão em js/decoracao.js.
 globalThis.TIPOS_DECOR = { parede: ['Parede', 'Walls', 'Pared'], balcao: ['Balcão', 'Counter', 'Barra'], prato: ['Pratos', 'Plates', 'Platos'], bicho: ['Bichinho da janela', 'Window pet', 'Mascota de la ventana'] };
@@ -193,6 +206,7 @@ globalThis.DECOR = {
   florido: { tipo: 'prato', custo: 300, nome: ['Florido', 'Floral', 'Floreado'], louca: { prato: '#fff6ee', lado: '#dcc3b4', anel: '#e8a5a0', fundo: '#f7e6da', enfeite: 'flores' } },
   barro: { tipo: 'prato', custo: 500, nome: ['Barro artesanal', 'Handmade clay', 'Barro artesanal'], louca: { prato: '#cf8a62', lado: '#9c5d3e', anel: '#f3dcc0', fundo: '#dda17c', enfeite: 'pintas' } },
   dourado: { tipo: 'prato', custo: 900, nome: ['Azul e dourado', 'Navy and gold', 'Azul y dorado'], louca: { prato: '#34466f', lado: '#22304f', anel: '#e9b93f', fundo: '#46598a', enfeite: 'borda' } },
+  gato: { tipo: 'bicho', custo: 0, nome: ['Gatinho', 'Cat', 'Gatito'] }, // grátis em todos os lugares, e já vem na praça
   cachorro: { tipo: 'bicho', custo: 400, nome: ['Cachorro caramelo', 'Caramel dog', 'Perrito caramelo'] },
   papagaio: { tipo: 'bicho', custo: 700, nome: ['Papagaio', 'Parrot', 'Loro'] },
   coelho: { tipo: 'bicho', custo: 1100, nome: ['Coelho', 'Bunny', 'Conejo'] },

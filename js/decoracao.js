@@ -25,6 +25,7 @@ Arte.ENFEITES = {
 };
 // Bichinhos no parapeito: (0,0) é onde encostam. t: tempo, para se mexerem
 Arte.BICHOS = {
+  gato: (g, t) => { const r = Math.sin(t * 1.3); li(g, '#e39a4f', `M42 -5Q64 ${-1 + r * 4} ${64 + r * 6} ${21 + Math.sin(t * 1.3 + 1) * 5}`, 9, 3); Arte.gato(g, 0, 0); },
   cachorro: (g, t) => { const P = '#d99a55', E = '#b87538', r = Math.sin(t * 7) * (Math.sin(t * .9) > -.2 ? .35 : .05);
     em(g, 32, -10, r, 1, () => li(g, P, 'M0 0Q20 -4 24 -26', 9)); sv(g, P, 'M-26 0C-30 -34 -20 -52 0 -52C24 -52 40 -26 38 0Z'); sv(g, '#f3dcb8', 'M-20 -2C-24 -26 -18 -40 -8 -44C-2 -30 -2 -14 -6 -2Z', 0); li(g, E, 'M16 -2Q12 -18 24 -24', 3, 0); for (const x of [-16, 0]) bx(g, P, x - 7, -11, 15, 11, 5, 2.6);
     em(g, -10, -60, Math.sin(t * .9) * .06, 1, () => { sv(g, P, 'M-26 0C-28 -30 28 -30 26 0C24 20 -24 20 -26 0Z'); sv(g, '#f3dcb8', 'M-14 6C-14 -6 14 -6 14 6C14 18 -14 18 -14 6Z', 0); sv(g, '#e8705a', `M-4 12H5V${19 + Math.sin(t * 8) * 1.5}Q0 25 -4 19Z`, 2); for (const s of [-1, 1]) { sv(g, E, `M${s * 20} -20Q${s * 40} -20 ${s * 35} 8Q${s * 24} 8 ${s * 20} -20Z`, 2.6); if (t % 3.7 < .13) li(g, tinta, `M${s * 11 - 4} -5H${s * 11 + 4}`, 2.6, 0); else { ci(g, tinta, s * 11, -5, 3.4, 4.2, 0); ci(g, '#fff', s * 11 + 1.2, -6.6, 1.3, 1.5, 0); } } sv(g, tinta, 'M-5 3H5Q4 9 0 9Q-4 9 -5 3Z', 0); }); li(g, '#d2553d', 'M-27 -42Q-10 -34 8 -42', 5, 2); ci(g, '#e9b93f', -10, -35, 4, 4, 2); },
@@ -41,6 +42,19 @@ Arte.miniDecor = (g, tipo, id, casa) => {
   if (tipo === 'parede') em(g, 0, 0, 0, .42, () => { g.translate(-930, -70); Arte.parede(g, { casa, decor: d }); });
   if (tipo === 'balcao') em(g, 0, 0, 0, .42, () => { g.translate(-640, -450); Arte.tampo(g, Arte.tema(casa, d)); em(g, 640, 540, 0, .9, () => Arte.pratoVazio(g, null)); });
   if (tipo === 'prato') em(g, 0, 4, 0, .62, () => Arte.pratoVazio(g, id || null));
-  if (tipo === 'bicho') { sv(g, '#8fc4d8', 'M-200 -100H200V34H-200Z', 0); bx(g, '#c08a5c', -200, 32, 400, 14, 0, 3); if (id) em(g, 0, 32, 0, .92, () => Arte.BICHOS[id](g, 1)); else if (casa === 'praca') em(g, 10, 32, 0, 1, () => Arte.gato(g, 0, 0)); }
+  if (tipo === 'bicho') { sv(g, '#8fc4d8', 'M-200 -100H200V34H-200Z', 0); bx(g, '#c08a5c', -200, 32, 400, 14, 0, 3); if (id) em(g, 0, 32, 0, .92, () => Arte.BICHOS[id](g, 1)); }
+};
+// O capricho das receitas melhoradas, na borda do prato. 2: ervas e gotas de molho; 3: também uma estrela dourada no palito
+Arte.capricho = (g, nivel) => {
+  if (!(nivel > 1)) return; for (const [x, y, r] of [[-70, 22, 4.5], [-58, 28, 3.6], [-47, 32, 2.8]]) ci(g, '#c8432f', x, y, r, r * .7, 0);
+  em(g, -90, 4, -.5, 1, () => { li(g, '#3d7a35', 'M0 12Q0 0 4 -14', 3, 0); for (const [x, y, a] of [[-5, 4, -.9], [7, 0, .9], [-3, -8, -.6], [9, -11, .7], [4, -18, .1]]) em(g, x, y, a, 1, () => sv(g, '#5fae4a', 'M0 6C-7 0 -5 -9 0 -12C5 -9 7 0 0 6Z', 2)); });
+  if (nivel > 2) em(g, 88, 4, .12, 1, () => { li(g, '#d9b27a', 'M0 6V-34', 3.4, 2); em(g, 0, -44, 0, .4, () => sv(g, '#f5c33b', 'M0 -42L12 -14L42 -12L19 8L26 38L0 21L-26 38L-19 8L-42 -12L-12 -14Z', 6)); });
+};
+// Agrados do dia, em cima do balcão: (0,0) é onde encostam
+const flor = (g, x, y, cor, e = 1) => em(g, x, y, 0, e, () => { for (let i = 0; i < 6; i++) ci(g, cor, Math.cos(i * TAU / 6) * 9, Math.sin(i * TAU / 6) * 9, 6.5, 6.5, 2); ci(g, '#f5c33b', 0, 0, 5.5, 5.5, 2); });
+Arte.AGRADOS = {
+  flores: g => { Arte.sombra(g, 3, 2, 26, 8); for (const d of ['M0 -34Q-12 -50 -22 -62', 'M0 -34V-74', 'M0 -34Q12 -48 24 -58']) li(g, '#4f8f45', d, 4, 2); for (const [x, y, a] of [[-14, -44, -1], [14, -42, 1]]) em(g, x, y, a, 1, () => sv(g, '#5fae4a', 'M0 6C-8 0 -6 -12 0 -16C6 -12 8 0 0 6Z', 2.4)); flor(g, -24, -66, '#ef8fa6'); flor(g, 25, -62, '#f6efe4'); flor(g, 0, -82, '#e8604a', 1.1); sv(g, '#5b9bb0', 'M-17 -38H17C14 -26 22 -20 20 -8C19 2 -19 2 -20 -8C-22 -20 -14 -26 -17 -38Z', 3.4); sv(g, '#9fcbd6', 'M-13 -8C-14 -18 -8 -24 -9 -33H-3C-3 -24 -8 -18 -7 -6Z', 0); },
+  musica: g => { Arte.sombra(g, 3, 2, 42, 9); bx(g, '#8a5630', -36, -22, 72, 24, 5, 3.4); bx(g, '#a8713f', -30, -16, 60, 6, 3, 0); ci(g, '#33272a', -4, -24, 28, 9, 3); ci(g, '#e8604a', -4, -24, 9, 3.2, 2); li(g, '#c9a14a', 'M30 -20Q36 -40 20 -48', 5, 2.4); sv(g, '#f0b93a', 'M24 -44C8 -46 -4 -58 -20 -92C4 -98 32 -86 42 -66C40 -54 34 -46 24 -44Z', 3.4); em(g, 12, -80, .42, 1, () => ci(g, '#a8701f', 0, 0, 33, 11, 3)); },
+  prato: (g, id) => { Arte.sombra(g, 3, 2, 38, 9); li(g, '#8a5630', 'M-26 0L-20 -70M26 0L20 -70', 6, 2.6); bx(g, '#8a5630', -38, -82, 76, 70, 5, 3.4); bx(g, '#33453f', -31, -75, 62, 56, 3, 2.4); em(g, 0, -47, 0, .54, () => Arte.desenhaIcone(g, 'prato:' + id, 100, 100, 1)); },
 };
 }

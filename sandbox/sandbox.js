@@ -5,7 +5,7 @@ const REAL = 'jogo-de-cozinha', CHAVE = REAL + '-sandbox', P0 = Storage.prototyp
 P0.getItem = function (k) { return ler.call(this, k === REAL ? CHAVE : k); };
 P0.setItem = function (k, v) { if (!travado) por.call(this, k === REAL ? CHAVE : k, v); };
 const DIA = 10, tudo = () => { let g = {}; try { g = JSON.parse(ler.call(localStorage, CHAVE) || ler.call(localStorage, REAL)) || {}; } catch { } const casas = Object.keys(CASAS);
-  return { v: 1, dia: casas.length * (DIA - 1) + 1, moedas: 999999, casa: g.casa in CASAS && ler.call(localStorage, CHAVE) ? g.casa : 'praca', dias: Object.fromEntries(casas.map(c => [c, DIA])), jogos: {}, receitas: Object.keys(RECEITAS), melhorias: todas(), decor: Object.keys(DECOR), usa: {}, tut: 2, viuOrdem: true, escolheu: true, idioma: g.idioma ?? null, efeitos: g.efeitos ?? .8, musica: g.musica ?? .5, vibrar: g.vibrar ?? true }; };
+  return { v: 1, dia: casas.length * (DIA - 1) + 1, moedas: 999999, casa: g.casa in CASAS && ler.call(localStorage, CHAVE) ? g.casa : 'praca', dias: Object.fromEntries(casas.map(c => [c, DIA])), jogos: {}, receitas: Object.keys(RECEITAS), melhorias: todas(), decor: Object.keys(DECOR), usa: {}, nivel: {}, agrado: {}, tut: 2, viuOrdem: true, escolheu: true, idioma: g.idioma ?? null, efeitos: g.efeitos ?? .8, musica: g.musica ?? .5, vibrar: g.vibrar ?? true }; };
 const todas = () => Object.fromEntries(Object.entries(MELHORIAS).map(([id, m]) => [id, m.custo.length]));
 const recomecar = s => { por.call(localStorage, CHAVE, JSON.stringify(s)); travado = true; location.reload(); }; // trava, porque o jogo grava ao fechar
 if (!ler.call(localStorage, CHAVE)) por.call(localStorage, CHAVE, JSON.stringify(tudo()));
@@ -30,6 +30,7 @@ addEventListener('load', () => {
 <div class="l"><select id="sb-casa" aria-label="Lugar">${opc(casas, S.casa)}</select><input class="p" id="sb-dia" type="number" min="1" max="99" value="${S.dias[S.casa] || 1}" aria-label="Dia"></div><div class="l"><button class="f" data-s="dia">Jogar esse lugar nesse dia</button></div>
 <div class="l"><select id="sb-rec" aria-label="Receita">${casas.map(([c, n]) => { const L = Object.entries(RECEITAS).filter(([, r]) => r.casa === c && !r.bebida); return L.length ? `<optgroup label="${n}">${opc(L.map(([id, r]) => [id, pt(r)]))}</optgroup>` : ''; }).join('')}</select></div><div class="l"><button class="f" data-s="receita">Todos os clientes pedem essa receita</button></div>
 ${jogando ? '<div class="l"><button data-s="fim">Terminar o dia agora, com 3 estrelas</button></div>' : ''}<div class="l"><button data-s="moedas">+ 10.000 moedas</button><button data-s="melhorias">${tem ? 'Tirar melhorias' : 'Pôr melhorias'}</button></div>
+<div class="l"><button data-s="nivel">${Object.keys(S.nivel).length ? 'Receitas no nível 1' : 'Receitas no nível 3'}</button><button data-s="agrado">Tirar o agrado do dia</button></div>
 <div class="l"><button data-s="zerar">Começar do zero</button><button data-s="tudo">Liberar tudo</button></div>`;
     $('#sb-casa').onchange = e => { $('#sb-dia').value = Teste.S.dias[e.target.value] || 1; };
   };
@@ -37,6 +38,7 @@ ${jogando ? '<div class="l"><button data-s="fim">Terminar o dia agora, com 3 est
     fechar, dia: () => jogar($('#sb-casa').value, Math.max(1, Math.min(99, Math.round(+$('#sb-dia').value) || 1))), receita: () => { const r = $('#sb-rec').value, c = RECEITAS[r].casa; jogar(c, Teste.S.dias[c] || 1, r); },
     fim: () => { const P = Teste.P, n = P.pedidos.length; fechar(); Object.assign(P, { fila: [], saindo: [], acao: null, toques: [], prato: [], chegaram: n, feitos: n, coracoes: n * 3 }); },
     moedas: () => { Teste.por({ moedas: Teste.S.moedas + 10000 }); pausei = false; fechar(); acao('sair:inicio'); }, melhorias: () => { Teste.por({ melhorias: Object.keys(Teste.S.melhorias).length ? {} : todas() }); pausei = false; fechar(); acao('sair:inicio'); },
+    nivel: () => { Teste.por({ nivel: Object.keys(Teste.S.nivel).length ? {} : Object.fromEntries(Object.keys(RECEITAS).filter(r => RECEITAS[r].itens.length).map(r => [r, 3])) }); pausei = false; fechar(); acao('sair:inicio'); }, agrado: () => { const S = Teste.S, jogos = { ...S.jogos }; delete jogos[S.casa]; Teste.por({ agrado: {}, jogos }); pausei = false; fechar(); acao('sair:inicio'); },
     zerar: () => recomecar({}), tudo: () => recomecar(tudo()),
   };
   abre.onclick = () => { const veu = document.getElementById('veu'); if (Teste.P?.estado === 'aberto' && veu.hidden) { acao('pausa:1'); pausei = true; } desenhar(); el.hidden = false; abre.hidden = true; };
