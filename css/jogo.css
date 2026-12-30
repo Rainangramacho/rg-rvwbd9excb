@@ -80,3 +80,4 @@ header { display: flex; align-items: center; gap: 12px; height: 58px; padding: 7
 blockquote { background: var(--papel2); border-radius: 14px; padding: 9px 14px; margin: 0 0 8px; font-size: 16px; line-height: 1.35; } .conto blockquote { font-size: 19px; background: none; padding: 6px 0; } .conto { max-width: 600px; align-items: center; } .conto .linha { justify-content: flex-start; margin-top: 8px; }
 .favorito { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; line-height: 1.3; } .favorito .ic { width: 84px; height: 56px; flex: none; border-radius: 9px; }
 @media (max-height: 400px) { .conto { grid-template-columns: 110px 1fr; } .conto .quem > .ic { width: 100px; height: 100px; } .conto blockquote { font-size: 17px; } }
+#hud .papel.fala small.bom { color: #3d7a35; }

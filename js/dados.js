@@ -181,10 +181,11 @@ globalThis.MELHORIAS = {
   mestre: { grupo: 'equipamento', dia: 1, custo: [1500], casas: ['oriental', 'mundo'], nome: ['Esteira de mestre', 'Master’s mat', 'Esterilla de maestro'], desc: ['O sushi se enrola sozinho quando está igual ao pedido', 'Sushi rolls itself once it matches the order', 'El sushi se enrolla solo cuando está igual al pedido'] },
   pedra: { grupo: 'equipamento', dia: 1, custo: [800], casas: ['pizzaria', 'mundo'], nome: ['Pedra de forno', 'Baking stone', 'Piedra para horno'], desc: ['Pizza e lasanha demoram bem mais para queimar depois de prontas', 'Pizza and lasagna take much longer to burn once they are ready', 'La pizza y la lasaña tardan mucho más en quemarse cuando ya están listas'] },
   nina: { grupo: 'ajudante', dia: 5, custo: [180], nome: ['Nina', 'Nina', 'Nina'], desc: ['Vai fatiando os ingredientes aos poucos, enquanto você cuida do resto', 'Slowly slices ingredients while you handle the rest', 'Va rebanando los ingredientes poco a poco, mientras te ocupas del resto'] },
-  tonico: { grupo: 'ajudante', dia: 7, custo: [240], nome: ['Tonico', 'Tonico', 'Tonico'], desc: ['Conversa com a fila, então ninguém se importa de esperar', 'Chats with the line, so nobody minds the wait', 'Charla con la fila, así que a nadie le importa esperar'] },
+  tonico: { grupo: 'ajudante', dia: 7, custo: [240], nome: ['Tonico', 'Tonico', 'Tonico'], desc: ['Anima a fila, e cada prato com 3 corações rende 10% de gorjeta', 'Cheers up the line, and every dish with 3 hearts earns a 10% tip', 'Anima la fila, y cada plato con 3 corazones deja un 10% de propina'] },
 };
 
 // Receitas sobem até o nível 3. Cada nível rende 25% a mais e deixa o prato mais bonito (Arte.capricho).
+globalThis.GORJETA = .1; // do Tonico, nos pratos com 3 corações
 const PASSO5 = v => Math.max(5, Math.round(v / 5) * 5);
 globalThis.precoDe = (id, nivel = 1) => Math.round(RECEITAS[id].preco * (1 + .25 * (nivel - 1)));
 globalThis.custoNivel = (id, nivel) => PASSO5(RECEITAS[id].preco * (nivel === 2 ? 4 : 9)); // nivel: para qual vai subir
