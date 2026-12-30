@@ -5,11 +5,11 @@ globalThis.PONTOS_AMIZADE = [1, 3, 6, 10];
 globalThis.nivelAmizade = pontos => PONTOS_AMIZADE.filter(p => (pontos || 0) >= p).length;
 
 globalThis.OFICIOS = {
-  Cida: ['Professora aposentada', 'Retired teacher', 'Maestra jubilada'], Jorge: ['Relojoeiro', 'Watchmaker', 'Relojero'], Bia: ['Estudante de botânica', 'Botany student', 'Estudiante de botánica'], Davi: ['Trompetista', 'Trumpet player', 'Trompetista'], Yumi: ['Desenhista', 'Illustrator', 'Dibujante'],
+  Cida: ['Professora aposentada', 'Retired teacher', 'Maestra jubilada'], Jorge: ['Relojoeiro', 'Watchmaker', 'Relojero'], Bia: ['Estudante de botânica', 'Botany student', 'Estudiante de botánica'], Davi: ['Trompetista', 'Trumpet player', 'Trompetista'], Megan: ['Desenhista', 'Illustrator', 'Dibujante'],
   Raul: ['Caminhoneiro', 'Truck driver', 'Camionero'], Lara: ['Enfermeira da noite', 'Night nurse', 'Enfermera de noche'], Otto: ['Contador', 'Accountant', 'Contador'], Amina: ['Piloto da balsa', 'Ferry pilot', 'Piloto de la balsa'], Zeca: ['Veterinário', 'Vet', 'Veterinario'],
   Nilza: ['Florista', 'Florist', 'Florista'], Tião: ['Pipoqueiro', 'Popcorn seller', 'Vendedor de palomitas'], Caio: ['Skatista', 'Skateboarder', 'Patinador'], Dora: ['Carteira', 'Mail carrier', 'Cartera'], Beto: ['Taxista', 'Cab driver', 'Taxista'],
   Ivone: ['Apicultora', 'Beekeeper', 'Apicultora'], Chico: ['Guia de trilhas', 'Trail guide', 'Guía de senderos'], Malu: ['Ceramista', 'Potter', 'Ceramista'], Nonato: ['Sanfoneiro', 'Accordion player', 'Acordeonista'], Tainá: ['Observadora de aves', 'Birdwatcher', 'Observadora de aves'],
-  Marina: ['Pescadora', 'Fisher', 'Pescadora'], Enzo: ['Sorveteiro', 'Ice cream maker', 'Heladero'], Olga: ['Mergulhadora', 'Diver', 'Buceadora'], Samir: ['Faz redes de pesca', 'Net maker', 'Hace redes de pesca'], Pilar: ['Surfista', 'Surfer', 'Surfista'],
+  Sarah: ['Pescadora', 'Fisher', 'Pescadora'], Enzo: ['Sorveteiro', 'Ice cream maker', 'Heladero'], Olga: ['Mergulhadora', 'Diver', 'Buceadora'], Samir: ['Faz redes de pesca', 'Net maker', 'Hace redes de pesca'], Isabel: ['Surfista', 'Surfer', 'Surfista'],
   Kenji: ['Cuida de bonsais', 'Bonsai keeper', 'Cuida bonsáis'], Mei: ['Artista de origami', 'Origami artist', 'Artista de origami'], Haru: ['Estudante', 'Student', 'Estudiante'], Lin: ['Marceneira', 'Woodworker', 'Carpintera'], Tadeu: ['Provador de chás', 'Tea taster', 'Catador de tés'],
   Rosa: ['Padeira', 'Baker', 'Panadera'], Gino: ['Queijeiro', 'Cheesemaker', 'Quesero'], Pietra: ['Ciclista', 'Cyclist', 'Ciclista'], Téo: ['Astrônomo', 'Astronomer', 'Astrónomo'], Fabi: ['Violinista', 'Violinist', 'Violinista'],
   Max: ['Mochileiro', 'Backpacker', 'Mochilero'], Zuri: ['Fotógrafa', 'Photographer', 'Fotógrafa'], Igor: ['Mágico', 'Magician', 'Mago'], Lola: ['Artista de circo', 'Circus performer', 'Artista de circo'], Elias: ['Balonista', 'Balloonist', 'Piloto de globos'],
@@ -51,7 +51,7 @@ globalThis.HISTORIAS = {
     ['Tem alguém que toca trompete na praça. Os pacientes pedem para abrir a janela.', 'Someone plays the trumpet in the square. My patients ask me to open the window.', 'Alguien toca la trompeta en la plaza. Los pacientes me piden que abra la ventana.'],
     ['Quando a música acaba, eu pisco a luz. É o nosso aplauso.', 'When the music stops, I flash the light. It’s our way of clapping.', 'Cuando termina la música, enciendo y apago la luz. Es nuestro aplauso.'],
     ['Era o Davi! A gente se sentava neste balcão e nem sabia.', 'It was Davi! We’d been sitting at this counter all along and had no idea.', '¡Era Davi! Nos sentábamos en esta barra y ni lo sabíamos.']] },
-  Yumi: { presente: 'quadro', partes: [
+  Megan: { presente: 'quadro', partes: [
     ['Desenho todo mundo que come aqui. Você está sempre de costas.', 'I draw everyone who eats here. You always have your back turned.', 'Dibujo a todos los que comen aquí. Tú siempre estás de espaldas.'],
     ['Faz um ano que não consigo terminar o meu livro.', 'I’ve been trying to finish my book for a year.', 'Hace un año que no logro terminar mi libro.'],
     ['Descobri o problema: faltava um lugar para as personagens se encontrarem.', 'I found the problem: my characters had nowhere to meet.', 'Descubrí el problema: faltaba un lugar donde los personajes se encontraran.'],

@@ -51,7 +51,7 @@ const Play = globalThis.Play = {
     if (m.tipo === 'estado') { const antes = Play.estado; Play.estado = m.estado; if (m.estado === 'entrou' && (antes !== 'entrou' || !Play.lido)) manda('ler'); if (m.estado !== 'entrou') Play.lido = false; if (antes !== m.estado) jogo.redesenhar(); if (m.falhou) jogo.avisar('entrar'); }
     if (m.tipo === 'salvou') { mandou = false; Play.salvo = Date.now(); Play.erro = ''; jogo.nota(); }
     if (m.tipo === 'erro') { Play.erro = m.codigo; jogo.nota(); if (m.onde === 'salvar') { sujo = true; resolver = resolver || mandou; mandou = false; Play.depois(60000); } else if (m.fim) setTimeout(() => { if (Play.estado === 'entrou' && !Play.lido) manda('ler'); }, 60000); }
-    if (m.tipo === 'nuvem') { let L; try { L = m.dados.filter(Boolean).map(t => JSON.parse(t)); } catch { L = [{}]; } if (!L.every(conhece)) { travado = true; Play.erro = 'versao'; jogo.nota(); return; } espera = L; resolver = true; avisado = false; mandou = false; Play.aplicar(); }
+    if (m.tipo === 'nuvem') { let L; try { L = m.dados.filter(Boolean).map(t => renomear(JSON.parse(t))); } catch { L = [{}]; } if (!L.every(conhece)) { travado = true; Play.erro = 'versao'; jogo.nota(); return; } espera = L; resolver = true; avisado = false; mandou = false; Play.aplicar(); }
   },
   // põe na mesa o que veio da nuvem; no meio de um dia, espera a pessoa sair
   aplicar() {

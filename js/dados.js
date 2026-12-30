@@ -227,7 +227,7 @@ globalThis.DECOR = {
   caminhao: { tipo: 'lembranca', presente: 'Raul', nome: ['Caminhãozinho de madeira', 'Wooden truck', 'Camioncito de madera'] },
   partitura: { tipo: 'lembranca', presente: 'Davi', nome: ['Partitura emoldurada', 'Framed sheet music', 'Partitura enmarcada'] },
   luminaria: { tipo: 'lembranca', presente: 'Lara', nome: ['Luminária de papel', 'Paper lamp', 'Lámpara de papel'] },
-  quadro: { tipo: 'lembranca', presente: 'Yumi', nome: ['Quadro da cozinha', 'Kitchen drawing', 'Cuadro de la cocina'] },
+  quadro: { tipo: 'lembranca', presente: 'Megan', nome: ['Quadro da cozinha', 'Kitchen drawing', 'Cuadro de la cocina'] },
   farol: { tipo: 'lembranca', presente: 'Amina', nome: ['Farol em miniatura', 'Mini lighthouse', 'Faro en miniatura'] },
 };
 
@@ -240,7 +240,7 @@ globalThis.FREGUESES = [
   { nome: 'Jorge', fav: 'sugo', pele: '#c98d63', cor: '#7b7470', cab: 'curto', ro: '#4f7f8f', ex: 'bigode', rp: 'colete', r2: '#7a5a3c', oi: ['Perdi a hora! Quero', 'Is it dinner yet? I’ll have', '¡Perdí la hora! Quiero'] },
   { nome: 'Bia', fav: 'horta', pele: '#f0c19c', cor: '#a4502d', cab: 'longo', ro: '#e3b23c', ex: 'sardas', rp: 'macacao', r2: '#5d8a5a', oi: ['Hoje reguei tudo! Me vê', 'All watered! I’ll have', '¡Ya regué todo! Quiero'] },
   { nome: 'Davi', fav: 'frangofritas', pele: '#6b4029', cor: '#241a1c', cab: 'black', ro: '#5d9a72', oi: ['Saí do ensaio agora! Quero', 'Done rehearsing! I’ll have', '¡Salí del ensayo! Quiero'] },
-  { nome: 'Yumi', fav: 'marguerita', pele: '#f3cfa9', cor: '#2b2430', cab: 'chanel', ro: '#c65b6c', rp: 'listras', r2: '#f3e3d0', oi: ['Posso te desenhar? Quero', 'Can I draw you? I’ll have', '¿Te puedo dibujar? Quiero'] },
+  { nome: 'Megan', fav: 'marguerita', pele: '#f3cfa9', cor: '#2b2430', cab: 'chanel', ro: '#c65b6c', rp: 'listras', r2: '#f3e3d0', oi: ['Posso desenhar? Quero', 'Can I draw you? I’ll have', '¿Puedo dibujar? Quiero'] },
   { nome: 'Raul', fav: 'pf', pele: '#e2ab80', cor: '#4a2f22', cab: 'bone', ro: '#7a6aa8', ex: 'barba', w: 1.1, rp: 'xadrez', r2: '#5a4a86', oi: ['Estacionei ali fora! Quero', 'Truck’s parked! I’ll have', '¡Ya estacioné! Quiero'] },
   { nome: 'Lara', fav: 'lamen', pele: '#a86d47', cor: '#33201b', cab: 'cachos', ro: '#efe0c6', ex: 'brinco', oi: ['Já vou pro turno! Quero', 'Night shift fuel! I’ll have', '¡Voy al turno! Quiero'] },
   { nome: 'Otto', fav: 'lasanha', pele: '#f5d0b5', cor: '#d9a441', cab: 'curto', ro: '#b4483c', ex: 'oculos', rp: 'gravata', r2: '#2f4f6a', oi: ['Vou anotar tudo! Quero', 'I’m taking notes! I’d like', '¡Voy a tomar nota! Quiero'] },
@@ -259,11 +259,11 @@ globalThis.FREGUESES = [
   { nome: 'Nonato', fav: 'cavalo', casa: 'grelha', pele: '#7d4c31', cor: '#4a4040', cab: 'chapeu', ch: '#8a5630', ro: '#c65b3c', ex: 'bigode', w: 1.08, rp: 'gola', oi: ['Toquei sanfona! Quero', 'Played all day! I’d like', '¡Toqué mucho! Quiero'] },
   { nome: 'Tainá', fav: 'frangoarroz', casa: 'grelha', pele: '#b87a4e', cor: '#1f1a1e', cab: 'franja', ro: '#4f7a4a', ex: 'colar', rp: 'gola', oi: ['Vi um tucano hoje! Quero', 'Saw a toucan! I’d like', '¡Hoy vi un tucán! Quiero'] },
   // porto
-  { nome: 'Marina', fav: 'camaroes', casa: 'cantina', pele: '#d9a077', cor: '#c9803a', cab: 'trancas', ro: '#f3e3a0', ex: 'sardas', rp: 'macacao', r2: '#3f6a8a', oi: ['O mar ajudou! Quero', 'Good fishing! I’ll have', '¡Buena pesca! Quiero'] },
+  { nome: 'Sarah', fav: 'camaroes', casa: 'cantina', pele: '#d9a077', cor: '#c9803a', cab: 'trancas', ro: '#f3e3a0', ex: 'sardas', rp: 'macacao', r2: '#3f6a8a', oi: ['O mar ajudou! Quero', 'Good fishing! I’ll have', '¡Buena pesca! Quiero'] },
   { nome: 'Enzo', fav: 'almondegas', casa: 'cantina', pele: '#f3cfa9', cor: '#3a2a26', cab: 'topete', ro: '#f3b8c0', w: 1.06, rp: 'listras', r2: '#fbf3e2', ex: 'bigode', oi: ['Chega de sorvete! Quero', 'No ice cream! I’ll have', '¡Basta de helado! Quiero'] },
   { nome: 'Olga', fav: 'portomar', casa: 'cantina', pele: '#f5d0b5', cor: '#d8d8dc', cab: 'raspado', ro: '#2f5a7a', ex: 'argola', rp: 'capuz', e: 1.05, oi: ['Mergulhei hoje! Quero', 'I saw a seahorse! I’ll have', '¡Hoy buceé mucho! Quiero'] },
   { nome: 'Samir', fav: 'arrabiata', casa: 'cantina', pele: '#a86d47', cor: '#2a2020', cab: 'turbante', ch: '#d9764a', ro: '#e6dcc8', ex: 'barba', rp: 'casaco', r2: '#5f8a92', oi: ['Remendei a rede! Quero', 'Nets are mended! I’ll have', '¡Cosí las redes! Quiero'] },
-  { nome: 'Pilar', fav: 'pennebranco', casa: 'cantina', pele: '#c98d63', cor: '#e6c06a', cab: 'ondas', ro: '#3fa0a0', ex: 'sol', w: .94, oi: ['Peguei onda hoje! Quero', 'Surfed all day! I’ll have', '¡Surfeé todo el día! Quiero'] },
+  { nome: 'Isabel', fav: 'pennebranco', casa: 'cantina', pele: '#c98d63', cor: '#e6c06a', cab: 'ondas', ro: '#3fa0a0', ex: 'sol', w: .94, oi: ['Peguei onda hoje! Quero', 'Surfed all day! I’ll have', '¡Hoy surfeé! Quiero'] },
   // bambu
   { nome: 'Kenji', fav: 'guioza', casa: 'oriental', pele: '#f0c8a0', cor: '#c8c2be', cab: 'curto', ro: '#5a7a5a', ex: 'cavanhaque', rp: 'colete', r2: '#3a4a3a', oi: ['Podei o bonsai! Quero', 'Bonsai’s trimmed! I’d like', '¡Podé el bonsái! Quiero'] },
   { nome: 'Mei', fav: 'rolopepino', casa: 'oriental', pele: '#f3cfa9', cor: '#2b2430', cab: 'coques', ro: '#e8a0a8', ex: 'laco', rp: 'bolinhas', r2: '#fff3ee', w: .94, oi: ['Dobrei mil tsurus! Quero', 'Folded 1,000 cranes! I’d like', '¡Hice mil grullas! Quiero'] },
@@ -283,6 +283,9 @@ globalThis.FREGUESES = [
   { nome: 'Lola', fav: 'pizzanonna', pele: '#d9a077', cor: '#d95a8a', cab: 'cachos', ro: '#f3b23c', ex: 'pinta laco', rp: 'bolinhas', r2: '#d2553d', oi: ['O circo chegou! Hoje quero', 'The circus is here! I’d like', '¡Llegó el circo! Quiero'] },
   { nome: 'Elias', fav: 'funghi', pele: '#8d5a3c', cor: '#3a2a26', cab: 'touca', ch: '#8a4a3a', ro: '#7a5a3c', ex: 'cachecol barba', r2: '#e9b13f', oi: ['Pousei o balão! Quero', 'Landed my balloon! I’d like', '¡Aterricé mi globo! Quiero'] },
 ];
+// quem mudou de nome: a amizade é guardada pelo nome, então o progresso antigo passa para o novo
+globalThis.NOMES_ANTIGOS = { Yumi: 'Megan', Marina: 'Sarah', Pilar: 'Isabel' };
+globalThis.renomear = s => { for (const k of ['amigos', 'fav']) if (s?.[k]) { const o = {}; for (const n in s[k]) { const v = NOMES_ANTIGOS[n] || n; o[v] = Math.max(o[v] || 0, s[k][n]); } s[k] = o; } return s; };
 globalThis.FALAS = {
   oi: [['Oi! Hoje eu quero', 'Hi! Today I’d like', '¡Hola! Hoy quiero'], ['Que cheiro bom! Me vê', 'Smells great! Can I get', '¡Qué bien huele! Quiero'], ['Boa noite! Vim comer', 'Good evening! I’ll have', '¡Buenas noches! Quiero'], ['Sem pressa, tá? Quero', 'No rush at all, I’ll have', 'Sin prisa, ¿sí? Yo quiero'], ['Voltei! Hoje vou de', 'I’m back! Today I’ll have', '¡Volví! Hoy quiero'], ['Sonhei com este prato:', 'I dreamed about this:', 'Soñé con este plato:'], ['Me indicaram este:', 'A friend told me to try', 'Me recomendaron:'], ['O dia foi longo! Quero', 'What a day! I’ll have', '¡Qué día largo! Quiero'], ['Adoro vir aqui! Me vê', 'Love it here! I’ll have', '¡Amo venir aquí! Quiero'], ['Hoje eu mereço! Quero', 'I deserve a treat! I’d like', '¡Me lo merezco! Quiero'], ['Pensei muito e escolhi', 'I’ve decided! I’ll have', 'Lo pensé mucho y elegí'], ['Pode caprichar! Quero', 'Make it special! I’d like', '¡Con cariño, eh! Quiero']],
   3: [['Ficou perfeito, dá para ver o capricho!', 'It’s perfect, I can taste the care!', '¡Quedó perfecto, se nota el cariño!'], ['Nossa, que delícia! Amanhã eu volto', 'Wow, delicious! I’ll be back tomorrow', '¡Qué delicia! Mañana vuelvo'], ['Era disso que eu precisava hoje', 'That’s just what I needed today', 'Justo lo que necesitaba hoy'], ['Vou contar para todo mundo!', 'I’m telling everyone!', '¡Se lo voy a contar a todos!'], ['Fechei até os olhos para comer', 'I had to close my eyes for that one', 'Hasta cerré los ojos para comer'], ['Tem gosto de casa', 'It tastes like home', 'Sabe a casa'], ['Raspei o prato e nem disfarcei', 'I scraped the plate, no shame', 'Dejé el plato limpio, sin vergüenza'], ['Você tem mão boa, hein?', 'You’ve got the touch!', '¡Qué buena mano tienes!'], ['Meu dia acabou de melhorar', 'My day just got better', 'Mi día acaba de mejorar'], ['Dá até pena de ter acabado', 'I’m sad it’s already gone', 'Da pena que se haya acabado']],

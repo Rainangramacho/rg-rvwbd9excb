@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s), CHAVE = 'jogo-de-cozinha';
 const COZINHA = ['cha', 'gato', 'bar', 'flores', 'chuva']; // músicas de cozinhar, em musica/
 const novo = () => ({ v: 1, dia: 1, moedas: 0, casa: 'praca', dias: { praca: 1 }, jogos: {}, receitas: receitasDe('praca', Object.keys(RECEITAS)).filter(r => !RECEITAS[r].custo), melhorias: {}, decor: [], usa: {}, nivel: {}, agrado: {}, amigos: {}, fav: {}, est: { servidos: 0, perfeitos: 0, estrelas: 0, dias3: 0 }, idioma: null, efeitos: .8, musica: .5, vibrar: true, tut: 0 });
 // dia: soma de todos os lugares. dias: o dia de cada lugar que já é da pessoa. jogos: o dia parado no meio, por lugar.
-const migrar = g => { if (!g.dias) { g.dias = { praca: g.dia || 1 }; g.jogos = g.jogo ? { praca: g.jogo } : {}; } delete g.jogo; return g; }; // progresso de antes dos lugares
+const migrar = g => { if (!g.dias) { g.dias = { praca: g.dia || 1 }; g.jogos = g.jogo ? { praca: g.jogo } : {}; } delete g.jogo; return renomear(g); }; // progresso de antes dos lugares
 let S = novo(); try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g?.v) S = { ...S, ...migrar(g), est: { ...S.est, ...g.est } }; } catch { }
 const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch { } Play.mudou(); };
 const LINGUAS = ['pt', 'en', 'es'], lingua = () => { const i = LINGUAS.indexOf(S.idioma || (navigator.language || 'en').slice(0, 2)); return i < 0 ? 1 : i; };
