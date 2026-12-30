@@ -1,7 +1,7 @@
 // Regras do jogo, sem desenho nem som. A tela lê o estado do Dia e esvazia p.evs (acontecimentos para efeitos e sons).
 {
 globalThis.sorteador = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const g = (m, id) => m?.[id] || 0, FILA = 4, LIMITE = 6, ESTUFA = 3, conta = (L, id) => L.reduce((n, x) => n + ((x.id || x) === id), 0); // LIMITE: quantos toques ficam guardados
+const g = (m, id) => m?.[id] || 0, FILA = 4, LIMITE = 6, conta = (L, id) => L.reduce((n, x) => n + ((x.id || x) === id), 0); // LIMITE: quantos toques ficam guardados
 globalThis.graus = g;
 globalThis.clientesDoDia = (dia, casa = 'praca') => Math.min(10, 3 + Math.ceil(CASAS[casa].nivel * .7) + Math.ceil(dia * .7));
 globalThis.receitasDe = (casa, L) => CASAS[casa].mistura ? L : L.filter(id => RECEITAS[id].casa === casa);
@@ -62,11 +62,12 @@ globalThis.Dia = class {
   constructor({ dia, receitas, melhorias = {}, casa = 'praca', nivel = {}, agrado = null }) {
     const K = CASAS[casa]; this.receitas = receitas; this.estacoes = K.mistura ? Object.keys(CASAS).filter(e => receitas.some(r => RECEITAS[r].casa === e && RECEITAS[r].itens.length)) : [casa]; this.bancada(this.estacoes[0]);
     Object.assign(this, { casa, calor: 1 + Math.min(.3, .08 * K.nivel), forno: null, dia, melhorias, nivel, agrado, extra: 0, pedidos: montarDia(dia, receitas, casa, agrado), t: 0, feitos: 0, chegaram: 0, proximo: .6, fila: [], saindo: [], toques: [], acao: null, prato: [], copo: false, tabua: null, potes: Object.fromEntries(Object.keys(INGREDIENTES).filter(x => INGREDIENTES[x].corta).map(x => [x, 0])), ganhos: 0, coracoes: 0, perfeitos: 0, tNina: 0, estufa: [], marmitas: 0, marmita: 0, foco: null, vagas: 1 + g(melhorias, 'balcao'), prontos: [], evs: [], estado: 'aberto' });
-    this.bocas = Array.from({ length: 1 + g(melhorias, 'boca') }, () => null); this.cortes = 4 - g(melhorias, 'faca'); this.rende = 3 + g(melhorias, 'potes');
+    this.bocas = Array.from({ length: 1 + g(melhorias, 'boca') }, () => null); this.cortes = g(melhorias, 'processador') ? 1 : 4 - g(melhorias, 'faca'); this.rende = 3 + g(melhorias, 'potes');
   }
   // arruma a bancada com os ingredientes de um lugar. Só a Cozinha do Mundo troca no meio do dia
   bancada(est) { const K = CASAS[est]; Object.assign(this, { est, monta: K.monta, bebida: K.bebida, L: { ...LUGAR, ...K.lugar }, tem: usados(this.receitas.filter(r => RECEITAS[r].casa === est)) }); }
   nivelDe(c) { return this.treino ? 1 : g(this.nivel, c?.receita) || 1; }
+  get cabem() { return 3 + g(this.melhorias, 'bandeja'); } // quantas sobras a bandeja guarda
   get B() { return this.bocas.length > 2 ? BOCAS3 : BOCAS; } // onde fica cada boca do fogão
   // para a campainha: 'cru', 'certo' (no ponto que o cliente quer) ou 'corre' (falta pouco para queimar)
   sinal(id, t) { const P = PONTO[id], c = this.cliente(), alvo = INGREDIENTES[id]?.pontos && c?.ponto === 'passada' && c.itens.includes(id) ? P.passada : P.ponto; return t < alvo || t >= P.queima ? 'cru' : t > P.queima - 3 ? 'corre' : 'certo'; }
@@ -82,7 +83,7 @@ globalThis.Dia = class {
   // o pedido ainda leva isto? Conta o que já está no prato e o que foi ao forno. Sem ninguém no balcão, devolve null
   precisa(id) { const c = this.cliente(); return c ? conta(c.itens, id) > conta(this.prato, id) + (this.forno && (!this.forno.de || this.forno.de === c.id) ? conta(this.forno.prato, id) : 0) : null; }
   // comida pronta que não é deste pedido fica na bandeja de sobras (estufa) para outro. Quando enche, a mais antiga vira marmita
-  estocar(x) { this.estufa.push({ id: x.id, lados: x.lados }); this.ev('guardou', { id: x.id }); if (this.estufa.length > ESTUFA) { this.estufa.shift(); this.embalar(); } }
+  estocar(x) { this.estufa.push({ id: x.id, lados: x.lados }); this.ev('guardou', { id: x.id }); if (this.estufa.length > this.cabem) { this.estufa.shift(); this.embalar(); } }
   embalar() { const v = this.treino || this.marmitas >= 6 ? 0 : 2 + CASAS[this.casa].nivel; this.marmitas++; this.marmita += v; this.ganhos += v; this.ev('marmita', { valor: v }); }
   // cada toque vira uma ação das mãos, uma de cada vez. id: ingrediente ou lugar; i: qual frigideira
   tocar(id, i = 0) { if (this.estado !== 'aberto' || this.toques.length >= LIMITE) return false; this.toques.push([id, i]); return true; }
@@ -142,7 +143,7 @@ globalThis.Dia = class {
     }
     if (id === 'desfazer') { // o último item volta para onde estava: a comida do fogo volta para o fogo ou vai para a estufa, e a fatia volta para o pote
       const P = this.prato, x = P.at(-1); if (!x) return this.nao('vazio');
-      if (P.fim) return P.fim.tipo === 'assado' ? this.nao('assou') : A('enrolar', 'd', L.prato, L.prato, null, .6, () => { delete P.fim; this.ev('desfez', { id: 'alga' }); });
+      if (P.fim) return P.fim.tipo === 'assado' ? this.nao('assou') : A('enrolar', 'd', L.prato, L.prato, null, .6, () => { delete P.fim; P.solto = true; this.ev('desfez', { id: 'alga' }); });
       const J = INGREDIENTES[x.id], b = J.frita ? this.bocas.findIndex(y => !y) : -1, c = this.cliente();
       if (J.frita && boa(x) && (b < 0 || x.guardada || c && conta(P, x.id) > conta(c.itens, x.id))) return A('desfazer', 'd', L.prato, L.estufa, { ...x, espatula: true }, .55, () => { this.estocar(x); this.ev('desfez', { id: x.id }); }, { solta: () => { this.prato.pop(); } });
       if (J.frita && b < 0) return this.nao('semvolta');
@@ -165,7 +166,9 @@ globalThis.Dia = class {
   lado(c) { return c.lugar > .5 ? 1 : 0; } // em qual dos dois lugares do balcão a pessoa está
   // o que há na estufa para este pedido, começando pelo que entra primeiro no prato e pelo ponto que ele quer
   daEstufa(c) { return this.estufa.filter(x => this.precisa(x.id)).sort((a, b) => c.itens.indexOf(a.id) - c.itens.indexOf(b.id) || notaPonto(b, c.ponto) - notaPonto(a, c.ponto)); }
-  por(x) { this.prato.push(x); this.ev('por', { id: x.id }); }
+  // esteira de mestre: o sushi está igual ao pedido? Quem desfez o rolo (solto) decide sozinho quando enrolar de novo
+  enrolaSo() { const c = this.cliente(), P = this.prato; return !!c && this.monta === 'tigela' && RECEITAS[c.receita].fim === 'rolo' && !P.fim && !P.solto && P.map(x => x.id).join() === c.itens.join(); }
+  por(x) { this.prato.solto = false; this.prato.push(x); this.ev('por', { id: x.id }); }
   entregar() {
     const c = this.cliente(), [prato, copo] = this.acao.servido, a = avaliar(c, prato, copo, g(this.melhorias, 'tonico') ? 0 : c.espera);
     const A = this.agrado, mais = A?.id === 'flores' && a.coracoes === 3 || A?.id === 'prato' && A.prato === c.receita ? 1.2 : 1, preco = precoDe(c.receita, this.nivelDe(c)) + (c.cafe && copo ? RECEITAS[c.bebida].preco : 0) + c.mudou.filter(m => m[0] !== 'sem').length * (3 + CASAS[this.casa].nivel * 2), base = this.treino ? 0 : preco * (CASAS[this.casa].mistura ? 1.4 : 1) * [0, .6, 1, 1.35][a.coracoes], v = Math.round(base * mais), frias = prato.filter(x => x.guardada).length, menos = frias && v ? Math.max(1, Math.round(v * (g(this.melhorias, 'termica') ? Math.min(.2, frias * .1) : Math.min(.5, frias * .25)))) : 0; // comida da bandeja está fria: vale menos moedas, mas não tira coração. A tampa térmica segura o calor
@@ -193,14 +196,15 @@ globalThis.Dia = class {
       if (!b) return; const P = PONTO[b.id], a = b.lados[b.lado], n = a + dt * (a > P.ponto ? this.calor : 1) * (g(this.melhorias, 'ferro') && a > P.ponto + 3 ? .7 : 1);
       if (a < P.ponto && n >= P.ponto) this.ev('ponto', { b: i }); if (a < P.queima && n >= P.queima) this.ev('queimou', { b: i, massa: INGREDIENTES[b.id].massa }); b.lados[b.lado] = n; this.toca(b, b.id, n, i);
     });
-    for (const b in this.maq) if (this.maq[b] != null && this.maq[b] < 1 && (this.maq[b] += dt / 6) >= 1) { this.maq[b] = 1; this.ev('cafepronto'); }
-    if (this.forno) { const P = PONTO.forno, a = this.forno.t, n = this.forno.t = a + dt * (a > P.ponto ? this.calor : 1); if (a < P.ponto && n >= P.ponto) this.ev('fornopronto'); if (a < P.queima && n >= P.queima) this.ev('fornoqueimou'); this.toca(this.forno, 'forno', n); }
+    for (const b in this.maq) if (this.maq[b] != null && this.maq[b] < 1 && (this.maq[b] += dt / (6 - 2 * g(this.melhorias, 'maquina'))) >= 1) { this.maq[b] = 1; this.ev('cafepronto'); }
+    if (this.forno) { const P = PONTO.forno, a = this.forno.t, n = this.forno.t = a + dt * (a > P.ponto ? this.calor * (g(this.melhorias, 'pedra') ? .5 : 1) : 1); if (a < P.ponto && n >= P.ponto) this.ev('fornopronto'); if (a < P.queima && n >= P.queima) this.ev('fornoqueimou'); this.toca(this.forno, 'forno', n); }
     if (g(this.melhorias, 'nina') && (this.tNina += dt) > 13) {
       const id = Object.keys(this.potes).filter(x => this.tem.has(x) && this.potes[x] < 2).sort((a, b) => this.potes[a] - this.potes[b])[0]; if (id) { this.potes[id]++; this.tNina = 0; this.ev('nina', { id }); }
     }
     while (!this.acao && this.toques.length) this.acao = this.resolver(this.toques.shift());
+    if (!this.acao && g(this.melhorias, 'mestre') && this.enrolaSo()) this.acao = this.resolver(['prato']);
     const a = this.acao; if (a) {
-      a.t += dt / a.dur; if (a.solta && a.t >= .42) { a.solta(a); a.solta = null; } if (a.faz && a.t >= .86) { a.faz(); a.faz = null; } if (a.t >= 1) this.acao = null;
+      a.t += dt / a.dur * (1 + .15 * g(this.melhorias, 'avental')); if (a.solta && a.t >= .42) { a.solta(a); a.solta = null; } if (a.faz && a.t >= .86) { a.faz(); a.faz = null; } if (a.t >= 1) this.acao = null;
     }
     if (this.feitos >= this.pedidos.length && !this.saindo.length && !this.acao) { while (this.estufa.length) { this.estufa.pop(); this.embalar(); } this.estado = 'fechado'; this.estrelas = estrelasDo(this.coracoes, this.feitos); this.ev('fim'); }
   }

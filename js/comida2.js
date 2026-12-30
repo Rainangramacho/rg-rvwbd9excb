@@ -53,7 +53,7 @@ Arte.CORES_CONCHA = { teriyaki: '#6b3518', caldo: '#e0ab5c' };
 
 // ---- montagem ----
 const RECHEIO = { pepino: '#8fc95e', salmao: '#f08a5c', camarao: '#f5936e', gergelim: '#f8e7bf', frango: '#e0a250' };
-const esteira = g => { sv(g, '#c9a55c', 'M-92 -34H92L100 38H-100Z'); for (let i = 0; i < 9; i++) li(g, i % 2 ? '#e3c581' : '#d6b36a', `M${-90 - i * .9} ${-29 + i * 7.6}H${90 + i * .9}`, 5, 0); fio(g, ['M-56 -34L-60 38', 'M56 -34L60 38'], '#8a6a35', 2.4); };
+const esteira = Arte.esteira = (g, mestre = Arte.mestre) => { sv(g, '#c9a55c', 'M-92 -34H92L100 38H-100Z'); for (let i = 0; i < 9; i++) li(g, i % 2 ? '#e3c581' : '#d6b36a', `M${-90 - i * .9} ${-29 + i * 7.6}H${90 + i * .9}`, 5, 0); fio(g, ['M-56 -34L-60 38', 'M56 -34L60 38'], '#8a6a35', 2.4); if (mestre) for (const s of [-1, 1]) { sv(g, '#c8432f', `M${s * 80} -34H${s * 92}L${s * 100} 38H${s * 87}Z`, 2.6); for (const y of [-20, 2, 24]) ci(g, '#f5c33b', s * (88 + (y + 20) * .1), y, 3.6, 3, 0); } };
 const sushi = (g, L, assenta) => {
   esteira(g); const R = L.slice(1).map(x => x.id).filter(id => id !== 'gohan' && id !== 'alga');
   if (L.fim) { const cores = R.filter(id => id !== 'gergelim').map(id => RECHEIO[id] || '#d2553d'); // seis pedaços, com o corte para cima
@@ -94,7 +94,8 @@ Arte.montar = (g, monta, L, cai = 1) => {
 };
 
 // ---- forno: a porta de vidro fica embaixo do fogão ----
-Arte.forno = (g, t, f, fundo) => {
-  const h = Math.max(120, fundo - 640); bx(g, '#33404a', 796, 648, 358, h, 10, 4); bx(g, '#4b5a64', 806, 654, 338, h, 8, 0); bx(g, '#2a333a', 838, 662, 294, 84, 14, 4); const luz = f ? .75 + Math.sin(t * 6) * .06 : .18; g.save(); g.beginPath(); g.roundRect(848, 670, 274, 68, 9); g.clip(); g.fillStyle = mistura('#241a18', '#e8873a', luz * .55); g.fillRect(848, 670, 274, 68); if (f) { brilho(g, 985, 740, 150, '#ffb050', .9, 60); for (let i = 0; i < 9; i++) { const x = 862 + i * 31, a = 9 + Math.sin(t * 11 + i * 2) * 4; sv(g, '#ffb347', `M${x - 7} 738Q${x - 5} ${738 - a} ${x} ${730 - a}Q${x + 5} ${738 - a} ${x + 7} 738Z`, 0); } } li(g, '#8a979d', 'M848 718H1122', 3, 1); if (f) { const L = Object.assign([...f.prato], { fim: { tipo: 'assado', t: f.t } }); em(g, 985, 706, 0, .74, () => { g.scale(1.25, .8); Arte.montar(g, 'forno', L); }); } g.globalAlpha = .16; sv(g, '#ffffff', 'M870 670H910L880 738H848V720Z', 0); g.restore();
+Arte.pedra = g => { bx(g, '#8d8378', -96, 14, 192, 24, 9, 3); bx(g, '#c9bca9', -96, 4, 192, 24, 9, 3); for (const [x, y] of [[-70, 12], [-34, 19], [8, 11], [46, 18], [78, 12]]) ci(g, '#aa9c88', x, y, 4, 2, 0); };
+Arte.forno = (g, t, f, fundo, pedra) => {
+  const h = Math.max(120, fundo - 640); bx(g, '#33404a', 796, 648, 358, h, 10, 4); bx(g, '#4b5a64', 806, 654, 338, h, 8, 0); bx(g, '#2a333a', 838, 662, 294, 84, 14, 4); const luz = f ? .75 + Math.sin(t * 6) * .06 : .18; g.save(); g.beginPath(); g.roundRect(848, 670, 274, 68, 9); g.clip(); g.fillStyle = mistura('#241a18', '#e8873a', luz * .55); g.fillRect(848, 670, 274, 68); if (f) { brilho(g, 985, 740, 150, '#ffb050', .9, 60); for (let i = 0; i < 9; i++) { const x = 862 + i * 31, a = 9 + Math.sin(t * 11 + i * 2) * 4; sv(g, '#ffb347', `M${x - 7} 738Q${x - 5} ${738 - a} ${x} ${730 - a}Q${x + 5} ${738 - a} ${x + 7} 738Z`, 0); } } li(g, '#8a979d', 'M848 718H1122', 3, 1); if (pedra) em(g, 985, 704, 0, 1.15, () => Arte.pedra(g)); if (f) { const L = Object.assign([...f.prato], { fim: { tipo: 'assado', t: f.t } }); em(g, 985, 706, 0, .74, () => { g.scale(1.25, .8); Arte.montar(g, 'forno', L); }); } g.globalAlpha = .16; sv(g, '#ffffff', 'M870 670H910L880 738H848V720Z', 0); g.restore();
 };
 }

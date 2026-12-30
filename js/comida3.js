@@ -44,11 +44,11 @@ Object.assign(Arte.NA_TIGELA, { acelga: [0, -30, .98], shoyu: [6, -40, .5] });
 Arte.RECHEIO.acelga = '#a9cf72';
 Object.assign(Arte.naPizza, { oregano: (g, x, y) => { for (const [a, b, r] of [[-6, -2, .4], [5, 2, -.6], [1, -6, 1.2], [-2, 5, 2]]) ci(g, '#4f7a30', x + a, y + b, 4, 2, 1.2, r); } });
 
-// ---- bandeja de sobras (LUGAR.estufa), com lugar para três comidas frias ----
-Arte.estufa = (g, L, tampa) => {
-  sombra(g, 5, 20, 58, 24); bx(g, '#4f7f8f', -52, -18, 104, 40, 11); bx(g, '#8fb8c2', -52, -24, 104, 38, 11); bx(g, '#dcebee', -44, -19, 88, 27, 7, 2.2); for (const x of [-15, 15]) li(g, '#b4ced4', `M${x} -16V5`, 3, 0);
-  L.forEach((x, i) => em(g, -29 + i * 29, -7, 0, .37, () => Arte.desenhaItem(g, x)));
-  if (tampa) { g.globalAlpha *= .2; sv(g, '#e6f6fa', 'M-49 6V-18Q-49 -44 -22 -44H22Q49 -44 49 -18V6Q0 14 -49 6Z', 0); g.globalAlpha = 1; sv(g, null, 'M-49 6V-18Q-49 -44 -22 -44H22Q49 -44 49 -18V6', 2.6); li(g, '#ffffff', 'M-40 -8V-20Q-40 -34 -26 -36', 4, 0); bx(g, '#d2553d', -13, -52, 26, 10, 5, 2.6); }
+// ---- bandeja de sobras (LUGAR.estufa), com lugar para três comidas frias; com a Bandeja maior, uma segunda fileira ----
+Arte.estufa = (g, L, tampa, cabem = 3) => {
+  const m = cabem > 3 ? 14 : 0, atras = cabem - 3; sombra(g, 5, 20, 58, 24); bx(g, '#4f7f8f', -52, -18, 104, 40, 11); bx(g, '#8fb8c2', -52, -24 - m, 104, 38 + m, 11); bx(g, '#dcebee', -44, -19 - m, 88, 27 + m, 7, 2.2); for (const x of [-15, 15]) li(g, '#b4ced4', `M${x} -16V5`, 3, 0); if (m) li(g, '#b4ced4', atras > 1 ? 'M-41 -15H41M0 -30V-17' : 'M-41 -15H41', 3, 0);
+  L.map((x, i) => [x, i]).reverse().forEach(([x, i]) => i > 2 ? em(g, atras > 1 ? -18 + (i - 3) * 36 : 0, -24, 0, .33, () => Arte.desenhaItem(g, x)) : em(g, -29 + i * 29, m ? -4 : -7, 0, m ? .34 : .37, () => Arte.desenhaItem(g, x)));
+  if (tampa) { g.translate(0, -m * .6); g.globalAlpha *= .2; sv(g, '#e6f6fa', 'M-49 6V-18Q-49 -44 -22 -44H22Q49 -44 49 -18V6Q0 14 -49 6Z', 0); g.globalAlpha = 1; sv(g, null, 'M-49 6V-18Q-49 -44 -22 -44H22Q49 -44 49 -18V6', 2.6); li(g, '#ffffff', 'M-40 -8V-20Q-40 -34 -26 -36', 4, 0); bx(g, '#d2553d', -13, -52, 26, 10, 5, 2.6); }
 };
 Arte.marmita = g => { sombra(g, 3, 14, 34, 12); bx(g, '#dfe6e4', -30, -12, 60, 28, 7); bx(g, '#fbf3e2', -33, -18, 66, 13, 5); li(g, '#d2553d', 'M0 -18V16', 6, 0); };
 }
