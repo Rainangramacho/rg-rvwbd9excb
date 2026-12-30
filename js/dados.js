@@ -230,12 +230,13 @@ globalThis.DECOR = {
   luminaria: { tipo: 'lembranca', presente: 'Lara', nome: ['Luminária de papel', 'Paper lamp', 'Lámpara de papel'] },
   quadro: { tipo: 'lembranca', presente: 'Megan', nome: ['Quadro da cozinha', 'Kitchen drawing', 'Cuadro de la cocina'] },
   farol: { tipo: 'lembranca', presente: 'Amina', nome: ['Farol em miniatura', 'Mini lighthouse', 'Faro en miniatura'] },
+  croche: { tipo: 'lembranca', presente: 'Mila', nome: ['Gatinho de crochê', 'Crochet kitty', 'Gatito de croché'] },
 };
 
 // jeito de cada freguês. cor: cabelo (ou lenço), cab: penteado, ro: roupa, ex: acessório
-// Clientes. Os dez primeiros (PRINCIPAIS) têm história e aparecem em todo lugar; quem tem casa mora perto dela, e os outros viajam.
-// cab: cabelo ou chapéu (ch: cor do chapéu). ex: acessórios, separados por espaço. rp: tipo de roupa (r2: segunda cor). w: largura do corpo. e: tamanho. fav: prato favorito. oi: o cumprimento só dela, que termina no nome do prato, com até 28 letras
-globalThis.PRINCIPAIS = 10;
+// Clientes. Os onze primeiros (PRINCIPAIS) têm história e aparecem em todo lugar; quem tem casa mora perto dela, e os outros viajam.
+// cab: cabelo ou chapéu (ch: cor do chapéu). ex: acessórios, separados por espaço. rp: tipo de roupa (r2: segunda cor). w: largura do corpo. e: tamanho. fav: prato favorito. vem: presença garantida nos três primeiros dias de cada lugar e, depois, nesta parte dos dias. oi: o cumprimento só dela, que termina no nome do prato, com até 28 letras
+globalThis.PRINCIPAIS = 11;
 globalThis.FREGUESES = [
   { nome: 'Cida', fav: 'paoovo', pele: '#8d5a3c', cor: '#d9d0ca', cab: 'coque', ro: '#d9764a', ex: 'oculos colar', oi: ['Boa noite, turma! Quero', 'Evening, class! I’ll have', '¡Buenas, clase! Quiero'] },
   { nome: 'Jorge', fav: 'sugo', pele: '#c98d63', cor: '#7b7470', cab: 'curto', ro: '#4f7f8f', ex: 'bigode', rp: 'colete', r2: '#7a5a3c', oi: ['Perdi a hora! Quero', 'Is it dinner yet? I’ll have', '¡Perdí la hora! Quiero'] },
@@ -247,6 +248,7 @@ globalThis.FREGUESES = [
   { nome: 'Otto', fav: 'lasanha', pele: '#f5d0b5', cor: '#d9a441', cab: 'curto', ro: '#b4483c', ex: 'oculos', rp: 'gravata', r2: '#2f4f6a', oi: ['Vou anotar tudo! Quero', 'I’m taking notes! I’d like', '¡Voy a tomar nota! Quiero'] },
   { nome: 'Amina', fav: 'pennepesto', pele: '#b57a50', cor: '#3f7f86', cab: 'lenco', ro: '#8b5a7c', oi: ['A balsa atracou! Quero', 'Ferry’s docked! I’ll have', '¡Llegó la balsa! Quiero'] },
   { nome: 'Zeca', fav: 'xtudo', pele: '#7d4c31', cor: '#2a1d1b', cab: 'careca', ro: '#dd8f3d', ex: 'barba', oi: ['Que fome de leão! Quero', 'Hungry as a lion! I’ll have', '¡Hambre de león! Quiero'] },
+  { nome: 'Mila', vem: .7, fav: 'pizzamar', pele: '#925a3a', cor: '#33212a', cab: 'crespo', ro: '#f2b41f', ex: 'fino delineado espiral', rp: 'bordado', r2: '#fffaf0', oi: ['Ganhei a causa! Quero', 'Won my case! I’ll have', '¡Gané el caso! Quiero'] },
   // praça
   { nome: 'Nilza', fav: 'natural', casa: 'praca', pele: '#a86d47', cor: '#8a8078', cab: 'ondas', ro: '#5f9a6a', ex: 'flor brinco', w: 1.1, rp: 'bolinhas', r2: '#cfe6c8', oi: ['Vendi as rosas! Quero', 'Sold all my roses! I’ll have', '¡Vendí las rosas! Quiero'] },
   { nome: 'Tião', fav: 'burger', casa: 'praca', pele: '#5f3a26', cor: '#cfc8c2', cab: 'calvo', ro: '#c8432f', ex: 'bigode', rp: 'listras', r2: '#fbf3e2', oi: ['Pausa da pipoca! Me vê', 'Popcorn break! I’ll have', '¡Hora de cenar! Quiero'] },

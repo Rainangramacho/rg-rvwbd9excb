@@ -40,7 +40,7 @@ ${jogando ? '<div class="l"><button data-s="fim">Terminar o dia agora, com 3 est
     fim: () => { const P = Teste.P, n = P.pedidos.length; fechar(); Object.assign(P, { fila: [], saindo: [], acao: null, toques: [], prato: [], chegaram: n, feitos: n, coracoes: n * 3 }); },
     moedas: () => { Teste.por({ moedas: Teste.S.moedas + 10000 }); pausei = false; fechar(); acao('sair:inicio'); }, melhorias: () => { Teste.por({ melhorias: Object.keys(Teste.S.melhorias).length ? {} : todas() }); pausei = false; fechar(); acao('sair:inicio'); },
     nivel: () => { Teste.por({ nivel: Object.keys(Teste.S.nivel).length ? {} : Object.fromEntries(Object.keys(RECEITAS).filter(r => RECEITAS[r].itens.length).map(r => [r, 3])) }); pausei = false; fechar(); acao('sair:inicio'); }, agrado: () => { const S = Teste.S, jogos = { ...S.jogos }; delete jogos[S.casa]; Teste.por({ agrado: {}, jogos }); pausei = false; fechar(); acao('sair:inicio'); },
-    // falta um prato com 3 corações para cada um dos dez subir de nível
+    // falta um prato com 3 corações para cada um dos onze subir de nível
     historia: () => { const a = Teste.S.amigos; Teste.por({ amigos: { ...a, ...Object.fromEntries(Object.keys(HISTORIAS).map(n => [n, Math.max(a[n] || 0, (PONTOS_AMIZADE[nivelAmizade(a[n])] || 11) - 1)])) } }); pausei = false; fechar(); acao('sair:inicio'); },
     amizade: () => { const max = !Object.values(Teste.S.amigos).some(v => v > 9); Teste.por({ amigos: max ? Object.fromEntries(FREGUESES.map(f => [f.nome, 10])) : {}, fav: max ? Object.fromEntries(FREGUESES.map(f => [f.nome, 1])) : {} }); pausei = false; fechar(); acao('sair:inicio'); },
     zerar: () => recomecar({}), tudo: () => recomecar(tudo()),
